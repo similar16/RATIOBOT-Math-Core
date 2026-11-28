@@ -392,7 +392,7 @@ html+='<div class="page-ops"><button class="smol" data-act="left">← 前移</bu
 (current.sourcePage?'<p class="source-line">原教材 P'+esc(current.sourcePage)+(current.requiresCheck&&!current.checked?' · 自动截图，请核对题干和裁切':' · 来源已记录')+'</p>':'')+
 '<div class="edit-grid"><div><label>题目标题（可选）</label><input id="pageTitle" maxlength="160" value="'+esc(current.title)+'" placeholder="例如：例题 1">'+
 '<label>题目正文（支持 LaTeX 公式、表格、图片标记）</label><textarea id="pageBody" maxlength="14000" placeholder="直接输入或粘贴题目；数学公式用 $...$，也可以上传课本截图。">'+esc(current.body)+'</textarea>'+
-'<div class="import-actions"><label class="linkbtn">插入图片<input type="file" id="fileImage" accept="image/png,image/jpeg,image/webp" hidden></label>'+
+'<div class="import-actions"><button data-act="shotDraft">截图出题</button><label class="linkbtn">插入图片<input type="file" id="fileImage" accept="image/png,image/jpeg,image/webp" hidden></label>'+
 '<label class="linkbtn">导入 Word<input type="file" id="fileWord" accept=".docx" hidden></label>'+
 '<label class="linkbtn">图片识别文字<input type="file" id="fileOCR" accept="image/png,image/jpeg,image/webp" hidden></label></div>'+
 '<p class="small muted">截图可直接粘贴在题干框内。Word 和图片识别沿用神秘房间的导入组件，复杂数学公式需人工校对。</p>'+
@@ -405,7 +405,9 @@ app.innerHTML=html;
 if(current)viewContent(current,$('#previewBody'));
 }
 function openBoard(){
- const items=filteredPages(published?.sections);
+ const shotKey='rb-board-shots:'+classId+':'+date;
+ let stored=[];try{stored=JSON.parse(localStorage.getItem(shotKey))||[]}catch{}
+ const items=[...filteredPages(published?.sections),...stored];
  const dlg=document.createElement('dialog');
  dlg.id='lesson-board';
  dlg.innerHTML=`<style>
@@ -438,7 +440,7 @@ function openBoard(){
  #lesson-board [data-scroll]{position:absolute;right:5px;top:3%;height:94%;width:24px;writing-mode:vertical-lr;direction:ltr;touch-action:none}
  #lesson-board.showing [data-scroll]{display:none}
  #lesson-board nav{justify-self:stretch;flex-wrap:wrap;justify-content:center;max-width:100%}
- </style><header><button data-hold>展示本份</button><button data-multiple>选择多份</button><select aria-label="选择题目"></select><select data-record aria-label="答题记录"></select><input data-number type="number" min="1" max="999" placeholder="学号" aria-label="输入学号并按回车" style="width:5em"><button data-project>独立投屏</button><button data-close>返回课堂</button></header><article></article>
+ </style><header><button data-hold>展示本份</button><button data-multiple>选择多份</button><select aria-label="选择题目"></select><select data-record aria-label="答题记录"></select><input data-number type="number" min="1" max="999" placeholder="学号" aria-label="输入学号并按回车" style="width:5em"><button data-shot>截图出题</button><button data-project>独立投屏</button><button data-close>返回课堂</button></header><article></article>
  <nav><button data-pen aria-pressed="true">细笔</button><button data-highlight aria-pressed="false">荧光笔</button><label>笔宽 <select data-width><option value="1">标准</option><option value=".65">细</option><option value="1.6">粗</option></select></label><button data-color="#20242a">● 黑笔</button><button data-color="#b73139">● 红笔</button><button data-color="#245db1">● 蓝笔</button>
  <select data-tool aria-label="画笔与作图工具"><option>细笔</option><option>荧光笔</option><option>直线</option><option>虚线</option><option value="圆规">圆</option><option>刻度尺</option><option>表格</option></select>
  <button data-erase aria-pressed="false">橡皮</button><button data-ruler aria-pressed="false">尺子</button><button data-undo>↶ 撤销</button><button data-options aria-expanded="false">更多</button></nav><aside class="board-extra" hidden><select data-paper aria-label="纸张"><option value="grid">方格纸</option><option value="lined">横线纸</option><option value="plain">白纸</option></select>
@@ -510,6 +512,13 @@ function openBoard(){
  render();sheet.scrollTop=0
  }
  (items.length?items:[{title:'自由板演'}]).forEach((p,i)=>q.add(new Option(p.title||'第 '+(i+1)+' 题',i)));q.value=Math.min(pageIndex,Math.max(0,items.length-1));q.onchange=()=>{loadQuestion();project()};loadQuestion();
+ get('[data-shot]').onclick=()=>openClassroomShot(dlg,image=>{
+ const p={id:crypto.randomUUID(),title:'截图题 '+(stored.length+1),images:[image],body:'[IMG:1@100]'};
+ try{localStorage.setItem(shotKey,JSON.stringify([...stored,p]))}catch{throw Error('本机存储空间不足，请缩小截图范围')}
+ if(shown){selected=[];display(false)}
+ if(!items.length){items.push({id:'free',title:'自由板演',body:'',images:[]})}
+ stored.push(p);items.push(p);q.add(new Option(p.title,items.length-1));q.value=items.length-1;loadQuestion();project();
+ });
  rec.onchange=()=>{index=Number(rec.value);render();sheet.scrollTop=0};
  const number=get('[data-number]');number.onchange=()=>{const id=number.valueAsNumber;if(!Number.isInteger(id)||id<1||id>999)return;let next=records.findIndex((r,i)=>(r.student||i+1)===id);if(next<0){next=records.length;records.push({...blank(),student:id})}index=next;render();persist();sheet.scrollTop=0;number.value=''};number.onkeydown=e=>{if(e.key==='Enter')number.blur()};
  paperSelect.onchange=()=>{record().paper=paperSelect.value;render();persist()};
@@ -709,6 +718,13 @@ pageStore().push(item);pageIndex=pages().length-1;mark();render();
 }
 async function clickAction(button){
 const act=button.dataset.act;
+if(act==='shotDraft'&&role==='teacher'&&paper()){
+ const target=paper();openClassroomShot(document.body,image=>{
+ if(paper()!==target)throw Error('当前题目已切换，请重新截图');
+ if(target.images.length>=8)throw Error('本题已有 8 张图片');
+ target.images.push(image);target.body+=(target.body?'\n\n':'')+'[IMG:'+target.images.length+'@85]';mark();render();note('截图已插入当前题目');
+ });return;
+}
 if(act==='equationWarmup'&&role==='viewer'&&stage==='warmup'){
  const dialog=document.createElement('dialog');
  dialog.setAttribute('aria-label','一元一次方程微练习');
