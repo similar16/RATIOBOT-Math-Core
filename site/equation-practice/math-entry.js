@@ -49,7 +49,12 @@ function install(form,kind='algebra',compact=false,disclosure){
  const keys=['7','8','9','分数','乘方','⌫','4','5','6','+','−','清空','1','2','3','(',')','退出','0','.','←','→','↑','↓'];
  if(kind==='equation')keys[keys.indexOf('乘方')]='×';
  const names={'⌫':'删除','←':'光标左移','→':'光标右移','↑':'光标上移','↓':'光标下移','退出':'移到分数或指数后','分数':'插入分数','乘方':'插入指数'};
- const html=k=>`<button type="button" data-math-key="${k}" aria-label="${names[k]||k}" class="formula-key ${k.length>1?'word-key':''}">${k==='分数'?'<span class="fraction-icon"><i>□</i><i>□</i></span>':k==='乘方'?'<span>x<sup>□</sup></span>':k}</button>`;
+ const mathLabels={'分数':'\\frac{\\square}{\\square}','乘方':'x^{\\square}','×':'\\times','÷':'\\div','−':'-','π':'\\pi','←':'\\leftarrow','→':'\\rightarrow','↑':'\\uparrow','↓':'\\downarrow'};
+ const html=k=>{
+   const tex=mathLabels[k] ?? (/^[a-z0-9.+()]$/.test(k)?k:null);
+   const label=tex && root.katex ? root.katex.renderToString(tex,{output:'html',throwOnError:false}) : k;
+   return `<button type="button" data-math-key="${k}" aria-label="${names[k]||k}" class="formula-key ${k.length>1?'word-key':''}">${label}</button>`;
+ };
  section.innerHTML='<div class="keypad-heading"><span>点按公式可移动光标</span><button type="button" class="text-button keypad-next">下一空 →</button></div><div class="formula-keys">'+keys.map(html).join('')+'</div>'+(kind!=='rational'?'<div class="formula-letters">'+(kind==='equation'?[...new Set([disclosure?.variable,'x','y','a','b','m','n'].filter(k=>/^[a-z]$/.test(k)))].concat('÷'):['x','y','a','b','m','n']).map(html).join('')+'</div>':'');
  if(compact){
   const details=document.createElement('details');
