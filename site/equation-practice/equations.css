@@ -218,3 +218,8 @@
 #equations .equation-part-status.needs-repair { color: #852b2b; font-weight: 750; }
 #equations .equation-first-entry { overflow-x: auto; color: #852b2b; }
 #equations #equation-repair-feedback:not(:empty) { border-left: 4px solid #ad3939; color: #852b2b; font-weight: 650; }
+
+
+#equations .equation-form input, #equations [data-math-key] {
+  font-family: KaTeX_Main, "Latin Modern Math", "Times New Roman", serif;
+}
