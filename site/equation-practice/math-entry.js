@@ -27,6 +27,20 @@ function install(form,kind='algebra',compact=false,disclosure){
  load().then(()=>{if(!form.isConnected)return;loading.hidden=true;
  for(const input of inputs){const mf=document.createElement('math-field');mf.id=input.id?input.id+'-math':'';mf.setAttribute('aria-label',input.getAttribute('aria-label')||input.labels?.[0]?.textContent||'你的答案');mf.mathVirtualKeyboardPolicy='manual';mf.smartFence=true;mf.defaultMode='math';mf.value=input.dataset.latex||toLatex(input.value);mf.readOnly=input.readOnly||input.disabled;input.after(mf);const f={input,mf};ctx.fields.push(f);ctx.active||=f;
  input.setAttribute('inputmode','text');input.setAttribute('autocapitalize','off');input.setAttribute('autocorrect','off');input.spellcheck=false;
+ if (kind === 'equation') {
+   const han = /\p{Script=Han}/u;
+   for (const control of [input,mf]) {
+     control.lang='en';
+     control.addEventListener('beforeinput',event=>{
+       if (event.cancelable && han.test(event.data || '')) event.preventDefault();
+     },true);
+     const sanitize = ()=>{
+       if (han.test(control.value)) control.value=control.value.replace(/\p{Script=Han}/gu,'');
+     };
+     control.addEventListener('input',sanitize,true);
+     control.addEventListener('compositionend',sanitize,true);
+   }
+ }
  input.addEventListener('focus',()=>{ctx.active=f;sync(ctx)});
  input.addEventListener('input',()=>{if(!ctx.nativeMode)return;mf.value=toLatex(input.value.normalize('NFKC'));input.dataset.latex=mf.value;loading.hidden=true});
  mf.addEventListener('focusin',()=>{ctx.active=f;sync(ctx)});mf.addEventListener('input',()=>{try{input.value=toLegacy(mf.value,kind);loading.hidden=true}catch(err){input.value='';loading.hidden=false;loading.textContent=err.message}input.dataset.latex=mf.value;input.dispatchEvent(new Event('input',{bubbles:true}))});mf.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&!ev.isComposing&&ev.keyCode!==229){ev.preventDefault();if(!mf.readOnly){const next=form.closest('#specialPractice')?.querySelector('#spForward:not([hidden])');if(next)next.click();else form.requestSubmit()}}})}
@@ -82,3 +96,4 @@ function install(form,kind='algebra',compact=false,disclosure){
 function sync(ctx){for(const {input,mf} of ctx.fields){const locked=input.readOnly||input.disabled;if(mf.readOnly!==locked)mf.readOnly=locked}const editable=ctx.fields.filter(f=>!f.mf.readOnly&&!(ctx.nativeMode?f.input:f.mf).closest('[hidden]'));if(!editable.includes(ctx.active))ctx.active=editable[0];ctx.section?.querySelectorAll('[data-math-key]').forEach(b=>b.disabled=!ctx.active);const next=ctx.section?.querySelector('.keypad-next');if(next)next.hidden=editable.length<2}
 root.MathIsleMathEntry={install,toLegacy,toLatex,load};
 })(window);
+
