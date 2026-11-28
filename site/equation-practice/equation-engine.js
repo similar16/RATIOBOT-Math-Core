@@ -331,13 +331,31 @@
   }
 
   function checkStep(q, leftInput, rightInput) {
-    const left = readSide(leftInput, q.variable);
-    const right = readSide(rightInput, q.variable);
+    // Unwrap only a whole additive term with coefficient +1.
+    function parseStep(input) {
+      let text = String(input).normalize('NFKC').replace(/\s/g,'').replace(/[−–]/g,'-');
+      if (q.focus === 'expand' || (q.focus === 'clear' && !q.decimalRoute)) {
+        let depth = 0, start = 0, result = '';
+        for (let i = 0; i <= text.length; i++) {
+          if (i === text.length || (i > start && depth === 0 && /[+-]/.test(text[i]))) {
+            const term = text.slice(start,i);
+            result += term.replace(/^(\+?)(?:1(?:[×·*])?)?\(([^()]+)\)$/, '$1$2');
+            start = i;
+          }
+          if (text[i] === '(') depth++;
+          if (text[i] === ')') depth--;
+        }
+        text = result;
+      }
+      return readSide(text,q.variable);
+    }
+    const left = parseStep(leftInput);
+    const right = parseStep(rightInput);
     if (q.target) {
       const parts = q.target.replace(/\\(?:left|right)/g, '').replace(/\\frac\{(\d+)\}\{(\d+)\}/g, '$1/$2').split('=');
       const signature = term => [term.a.n, term.a.d, term.b.n, term.b.d].join(':');
       function matches(actual, expected) {
-        const ref = readSide(expected, q.variable);
+        const ref = parseStep(expected);
         const terms = side => side.terms.map(signature).sort().join('|');
         return actual.groupedSum === ref.groupedSum && terms(actual) === terms(ref) &&
           (q.focus === 'unit' || !actual.hasDivision);
@@ -404,3 +422,4 @@
   if (typeof module !== 'undefined') module.exports = api;
   else root.MathIsleEquationEngine = api;
 })(typeof window === 'undefined' ? globalThis : window);
+
