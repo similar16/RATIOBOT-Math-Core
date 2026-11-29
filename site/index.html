@@ -481,7 +481,7 @@ footer{text-align:center;padding:30px;color:#8C7E82;font:900 10px ui-monospace;l
 @media(max-width:620px){.portal-grid.v8{grid-template-columns:1fr 1fr}.growth-heading-actions{width:100%;justify-content:flex-start}}
 @media(max-width:520px){.profile-quick:not(.hidden){display:inline-flex}.top-actions .top-logout{display:none!important}}
 
-.portal-card.rings-hot{background:#DDF3F3}.portal-card.rings-hot .portal-num{background:var(--teal);box-shadow:3px 3px 0 var(--yellow)}
+.portal-card.spotlight-hot{background:#fff5cf}.spotlight-thumb{width:clamp(55px,5.8vw,94px);height:auto;border:1.5px solid var(--ink);border-radius:8px}.portal-card.rings-hot{background:#DDF3F3}.portal-card.rings-hot .portal-num{background:var(--teal);box-shadow:3px 3px 0 var(--yellow)}
 .rings-page-shell{border:4px solid var(--ink);border-radius:24px;background:#FFFDF8;box-shadow:10px 10px 0 var(--teal);overflow:hidden}.rings-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px;border-bottom:3px solid var(--ink);background:#FFF9ED}.rings-toolbar .left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.rings-toolbar b{font-size:14px;white-space:nowrap}.rings-toolbar span{font-size:10px;color:var(--muted);font-weight:900}.rings-frame{display:block;width:100%;height:calc(100vh - 150px);min-height:720px;border:0;background:#FFF8ED}#rings .page-heading h2{white-space:nowrap}
 .honor-shell{margin-top:18px;border:4px solid var(--ink);border-radius:22px;background:linear-gradient(135deg,#FFFDF8,#FFF4D7 56%,#DDF3F3);box-shadow:8px 8px 0 rgba(240,100,93,.25);padding:16px}.honor-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}.honor-head h3{margin:3px 0 4px;font-size:24px}.honor-head p{margin:0;color:var(--muted);font-weight:800;max-width:720px;line-height:1.55}.honor-chips{display:flex;gap:8px;flex-wrap:wrap}.honor-chip{border:3px solid var(--ink);border-radius:999px;background:#FFFDF8;padding:7px 10px;font-size:10px;font-weight:1000;box-shadow:3px 3px 0 rgba(62,53,64,.1)}
 .honor-progress{margin:13px 0 15px}.honor-track{height:18px;border:3px solid var(--ink);border-radius:999px;background:#FFFDF8;overflow:hidden}.honor-track i{display:block;height:100%;background:linear-gradient(90deg,var(--yellow),var(--coral));border-right:3px solid var(--ink)}.honor-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:7px;color:var(--muted);font-size:10px;font-weight:900}.honor-meta b{color:var(--ink)}
@@ -900,6 +900,7 @@ footer{text-align:center;padding:30px;color:#8C7E82;font:900 10px ui-monospace;l
       <button data-go="knowledge"><span class="game-nav-key">A</span><span>知识</span></button>
       <button data-go="train"><span class="game-nav-key">B</span><span>挑战</span></button>
       <button data-go="rings"><span class="game-nav-key">C</span><span>侦探</span></button>
+      <button data-go="equationSpotlight"><span class="game-nav-key">±</span><span>找茬</span></button>
       <button data-go="growth"><span class="game-nav-key">D</span><span>成长</span></button>
     </nav>
     <nav id="teacherNavigation" hidden><button data-go="wordProblems">应用题演示</button><button data-teacher-tab="bank">题库</button><button data-teacher-tab="daily">每日挑战发布</button><button data-teacher-tab="data">学生数据</button><button data-teacher-tab="publish">班级账号</button><button data-teacher-tab="review">教学进度</button><button data-teacher-tab="mistakes">试卷错题</button><button data-teacher-tab="appearance">外观管理</button></nav>
@@ -980,6 +981,7 @@ footer{text-align:center;padding:30px;color:#8C7E82;font:900 10px ui-monospace;l
         <button class="portal-card" data-go="knowledge"><span class="portal-num">A</span><div><h3>知识点库</h3><p>法则实验室理解方法，知识点回顾巩固定义与法则。</p></div><span class="arrow">↗</span></button>
         <button class="portal-card hot" data-go="train"><span class="portal-num">B</span><div><h3>核心挑战</h3><p>10 题一局，Combo、BOSS 与即时修复。</p></div><span class="arrow">↗</span></button>
         <button class="portal-card rings-hot" data-go="rings"><span class="portal-num">C</span><div><h3>数圈侦探</h3><p>用重叠类型、0 的边界和试错线索做分类推理。</p></div><span class="arrow">↗</span></button>
+        <button class="portal-card spotlight-hot" data-go="equationSpotlight"><img class="spotlight-thumb" src="games/equation-spotlight/cover.webp" width="114" height="76" alt="" loading="lazy"><div><h3>方程找茬局</h3><p>双队各闯十关，点出解题过程中写错的符号或系数。</p></div><span class="arrow">↗</span></button>
         <button class="portal-card" id="homeGrowthBtn" data-go="growth"><span class="portal-num">D</span><div><h3>我的核心</h3><p>BASE1–10，每个 BASE 9 级成长，配合 7 个能力核心与徽章柜。</p></div><span class="arrow">↗</span></button>
         <button class="portal-card" id="homeStatsBtn" data-go="stats"><span class="portal-num">E</span><div><h3>训练记录</h3><p>两个游戏共享同一学生档案与 R积分。</p></div><span class="arrow">↗</span></button>
         <button class="portal-card profile-hot" id="homeProfileBtn" data-go="profile"><span class="portal-num">F</span><div><h3>个人名片</h3><p>切换内置学生头像，设置任务称号、头像框、名片主题和展示徽章。</p></div><span class="arrow">↗</span></button>
@@ -1930,7 +1932,7 @@ setTimeout(()=>{try{renderHonorGrowth();updateRingsProfileHint();}catch(e){}},50
     questionWrong:false,wrongAttempts:0,hints:0,startedAt:0,times:[],roundTagStats:{},locked:false,
     studentId:'',classCode:'',profileKey:'',pendingConfig:null,currentRoundSummary:null,ruleDemo:null,roundXP:0,roundRepairs:0,lastGrowth:null
   };
-  const CLOUD_LOGIN_REQUIRED_PAGES=new Set(['rules','train','rings','classmates','daily','profile','specialPractice','wordProblems','mistakes']);
+  const CLOUD_LOGIN_REQUIRED_PAGES=new Set(['rules','train','rings','equationSpotlight','classmates','daily','profile','specialPractice','wordProblems','mistakes']);
   function cloudStudentReady(){try{return !!(cloudState?.user&&cloudState?.role==='student'&&!cloudState?.mustChangePassword)}catch(e){return false}}
   function go(id,opts={}){
     setStudentGameMenu(false);
@@ -1940,9 +1942,10 @@ setTimeout(()=>{try{renderHonorGrowth();updateRingsProfileHint();}catch(e){}},50
       $$('.page').forEach(x=>x.classList.toggle('active',x.id==='account'));
       $$('[data-go]').forEach(x=>x.classList.toggle('active',x.dataset.go==='account'));
       window.dailyUI?.route('account');renderAccount?.();
-      setTimeout(()=>{cloudMsg?.('#accountError',`请先云端登录学生账号，登录后会自动进入${id==='wordProblems'?'方程应用题分析':id==='mistakes'?'错题修复站':id==='specialPractice'?'专项加练':id==='daily'?'每日挑战':id==='rules'?'法则实验室':id==='train'?'闯关训练':id==='classmates'?'同班挑战墙':id==='profile'?'个人名片':'数圈侦探'}。`,'bad');$('#accountClassInput')?.focus();},0);
+      setTimeout(()=>{cloudMsg?.('#accountError',`请先云端登录学生账号，登录后会自动进入${id==='wordProblems'?'方程应用题分析':id==='mistakes'?'错题修复站':id==='specialPractice'?'专项加练':id==='daily'?'每日挑战':id==='rules'?'法则实验室':id==='train'?'闯关训练':id==='classmates'?'同班挑战墙':id==='profile'?'个人名片':id==='equationSpotlight'?'方程找茬局':'数圈侦探'}。`,'bad');$('#accountClassInput')?.focus();},0);
       window.scrollTo({top:0,behavior:'smooth'});return;
     }
+    if(id==='equationSpotlight'){location.assign('games/equation-spotlight/index.html?from=ratiobot');return}
     window.dailyUI?.route(id);$$('.page').forEach(x=>x.classList.toggle('active',x.id===id));$$('[data-go]').forEach(x=>x.classList.toggle('active',(x.dataset.go===id||(x.dataset.go==='knowledge'&&['rules','review'].includes(id)))));if(id==='growth')renderGrowth?.();if(id==='profile')window.StudentProfileCard?.render?.();if(id==='stats')renderStats?.();if(id==='account')renderAccount?.();if(id==='rings')ensureRingsLoaded?.();if(id==='classmates')loadStudentClassWall();if(id==='review')window.reviewUI?.open(opts.reviewMode);if(id==='specialPractice')window.SpecialPracticeUI?.open();if(id==='wordProblems')window.RatioWordProblemsUI?.open();if(id==='mistakes'){window.PaperMistakes?.open();window.MistakeBook?.open();}window.scrollTo({top:0,behavior:'smooth'});
   }
   document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
