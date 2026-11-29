@@ -76,7 +76,7 @@ async function openEquations(code, pending = null){
  const back=page.querySelector('#spEquationBack');
  back.onclick=()=>returnToMenu(code);
  try{
-  const files = ['answer-view.css','math-entry.js','handwriting.js','equations.js','equations.css'];
+  const files = ['math-entry.js','handwriting.js','equations.js','equations.css'];
   if (!window.MathIsleEquationEngine) files.unshift('equation-engine.js');
   await Promise.all(files.map(loadEquationAsset));
   if(opening!==token||!check())return;
@@ -223,7 +223,7 @@ function renderCard(c){
    run.show=show;prev.onclick=()=>show(Math.max(0,run.index-1));next.onclick=()=>show(Math.min(rows.length-1,run.index+1));
    form.addEventListener('math-entry-invalid',ev=>{const i=rows.indexOf(ev.detail.input.closest('.sp-question'));if(i>=0)show(i)});
    show(0);
-   Promise.all(['equations.css','answer-view.css','math-entry.js'].map(loadEquationAsset)).then(()=>{
+   Promise.all(['equations.css','math-entry.js'].map(loadEquationAsset)).then(()=>{
      if(!form.isConnected)return;
      form.dataset.ready='1';window.MathIsleMathEntry.install(form,'algebra',true);
    }).catch(()=>{if(form.isConnected)form.querySelector('#spNotice').textContent='公式键盘加载失败，可用系统键盘继续作答。'});

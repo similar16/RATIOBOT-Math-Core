@@ -215,7 +215,7 @@ async function exerciseNavigation() {
     await finishSet(50, 1);
     assert.match(get('.equation-result strong').textContent, /4 \/ 5/);
     assert.match(get('.equation-result').textContent, /用时 0\.00 秒/);
-    assert.match(get('.equation-error-list').textContent, /系数化为一 ✗ 待订正/);
+    assert.match(get('.equation-error-list').textContent, /系数化为一 待订正/);
     assert.match(get('.equation-title').textContent, /D5-50/);
     assert.equal(get('#equation-again'), null, 'Next set is unavailable until the error is corrected');
     assert.equal(get('#equation-set'), null);
