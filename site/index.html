@@ -980,7 +980,7 @@ footer{text-align:center;padding:30px;color:#8C7E82;font:900 10px ui-monospace;l
         <button class="portal-card" data-go="knowledge"><span class="portal-num">A</span><div><h3>知识点库</h3><p>法则实验室理解方法，知识点回顾巩固定义与法则。</p></div><span class="arrow">↗</span></button>
         <button class="portal-card hot" data-go="train"><span class="portal-num">B</span><div><h3>核心挑战</h3><p>10 题一局，Combo、BOSS 与即时修复。</p></div><span class="arrow">↗</span></button>
         <button class="portal-card rings-hot" data-go="rings"><span class="portal-num">C</span><div><h3>数圈侦探</h3><p>用重叠类型、0 的边界和试错线索做分类推理。</p></div><span class="arrow">↗</span></button>
-        <button class="portal-card spotlight-hot" data-go="equationSpotlight"><img class="spotlight-thumb" src="games/equation-spotlight/cover.webp" width="114" height="76" alt="" loading="lazy"><div><h3>方程找茬局</h3><p>双队各闯十关，点出解题过程中写错的符号或系数。</p></div><span class="arrow">↗</span></button>
+        <button class="portal-card spotlight-hot" data-go="equationSpotlight"><img class="spotlight-thumb" src="games/equation-spotlight/cover.webp?v=b60cbc874d" width="114" height="76" alt="" loading="lazy"><div><h3>方程找茬局</h3><p>双队各闯十关，点出解题过程中写错的符号或系数。</p></div><span class="arrow">↗</span></button>
         <button class="portal-card" id="homeGrowthBtn" data-go="growth"><span class="portal-num">D</span><div><h3>我的核心</h3><p>BASE1–10，每个 BASE 9 级成长，配合 7 个能力核心与徽章柜。</p></div><span class="arrow">↗</span></button>
         <button class="portal-card" id="homeStatsBtn" data-go="stats"><span class="portal-num">E</span><div><h3>训练记录</h3><p>两个游戏共享同一学生档案与 R积分。</p></div><span class="arrow">↗</span></button>
         <button class="portal-card profile-hot" id="homeProfileBtn" data-go="profile"><span class="portal-num">F</span><div><h3>个人名片</h3><p>切换内置学生头像，设置任务称号、头像框、名片主题和展示徽章。</p></div><span class="arrow">↗</span></button>
@@ -1944,7 +1944,7 @@ setTimeout(()=>{try{renderHonorGrowth();updateRingsProfileHint();}catch(e){}},50
       setTimeout(()=>{cloudMsg?.('#accountError',`请先云端登录学生账号，登录后会自动进入${id==='wordProblems'?'方程应用题分析':id==='mistakes'?'错题修复站':id==='specialPractice'?'专项加练':id==='daily'?'每日挑战':id==='rules'?'法则实验室':id==='train'?'闯关训练':id==='classmates'?'同班挑战墙':id==='profile'?'个人名片':id==='equationSpotlight'?'方程找茬局':'数圈侦探'}。`,'bad');$('#accountClassInput')?.focus();},0);
       window.scrollTo({top:0,behavior:'smooth'});return;
     }
-    if(id==='equationSpotlight'){location.assign('games/equation-spotlight/index.html?from=ratiobot');return}
+    if(id==='equationSpotlight'){location.assign('games/equation-spotlight/index.html?from=ratiobot&v=b60cbc874d');return}
     window.dailyUI?.route(id);$$('.page').forEach(x=>x.classList.toggle('active',x.id===id));$$('[data-go]').forEach(x=>x.classList.toggle('active',(x.dataset.go===id||(x.dataset.go==='knowledge'&&['rules','review'].includes(id)))));if(id==='growth')renderGrowth?.();if(id==='profile')window.StudentProfileCard?.render?.();if(id==='stats')renderStats?.();if(id==='account')renderAccount?.();if(id==='rings')ensureRingsLoaded?.();if(id==='classmates')loadStudentClassWall();if(id==='review')window.reviewUI?.open(opts.reviewMode);if(id==='specialPractice')window.SpecialPracticeUI?.open();if(id==='wordProblems')window.RatioWordProblemsUI?.open();if(id==='mistakes'){window.PaperMistakes?.open();window.MistakeBook?.open();}window.scrollTo({top:0,behavior:'smooth'});
   }
   document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
