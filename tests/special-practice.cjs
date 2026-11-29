@@ -16,7 +16,9 @@ w.SpecialPracticeCards=cards;w.SpecialPracticeEngine=E;w.katex=require('katex');
 let key='1',ready=true,saves=0;const p={economy:{modules:{}}};w.RatioPracticeBridge={ready:()=>ready,key:()=>key,profile:()=>p,go:()=>{},sync:async()=>true,complete:r=>{saves++;assert.equal(r.correct,5);}};
 w.eval(fs.readFileSync(path.join(root,'special-practice.js'),'utf8'));
 w.SpecialPracticeUI.open();assert.equal(w.document.querySelectorAll('[data-code]').length,18);
-assert.deepEqual(Array.from(w.document.querySelectorAll('[data-code]')).map(x=>x.dataset.code),['A1','A3','A4','A5','A6','A7','A8','A9','B1','B2','B3','B4','B5','B6','B7','B8','C2','C3']);
+const entries=[...w.document.querySelectorAll('[data-code]')];
+assert.deepEqual(entries.map(el=>el.dataset.code),'C2 B7 A1 A3 A4 A5 A9 A6 A7 A8 B3 B8 B1 B2 B4 B5 B6 C3'.split(' '));
+assert.deepEqual(entries.map(el=>el.querySelector('.sp-tag').textContent),'B1 B2 B3 B4 B5 B6 B7 B8 B9 B10 C1 C2 C3 C4 C5 C6 C7 C8'.split(' '));
 for(const code of ['B4','B5']){
  w.SpecialPracticeUI.open();w.document.querySelector('[data-code='+code+']').click();
  assert.equal(w.document.querySelectorAll('.sp-question').length,5);
