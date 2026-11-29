@@ -223,3 +223,11 @@
 #equations .equation-form input, #equations [data-math-key] {
   font-family: KaTeX_Main, "Latin Modern Math", "Times New Roman", serif;
 }
+
+.transfer-demo{margin:.75rem 0;padding:.65rem 1rem;border:1px solid #e1e9ec;border-radius:10px}.transfer-demo summary{cursor:pointer;color:#255b70}.term-board,.term-side{display:flex;align-items:center;gap:.3rem;flex-wrap:wrap}.term-side{min-width:2rem}.term-card{background:#e6f2f6;color:#255b70;border:1px solid #8099a3;border-radius:6px;padding:.4rem;cursor:pointer}.term-card:active{transform:scale(1.03);box-shadow:0 2px 5px #29374424}
+.equation-part-status,.equation-accepted{background:#e6f3ee!important;color:#245e4a!important;animation:step-ack 150ms ease-out}.equation-part-status.needs-repair,.equation-first-entry,.equation-note.error,.equation-correction-summary{color:#705014!important;background:#fcf3d7!important;border-color:#dab565!important}.needs-repair{outline:1px solid #bb9241;animation:step-ack 180ms ease-out}.rule-hint{float:right;margin:0 0 .5rem 1rem;background:#f5d66f!important;color:#23343d!important;animation:rule-nudge 150ms ease-out}
+@keyframes step-ack{from{opacity:.55}to{opacity:1}}@keyframes rule-nudge{50%{transform:translateY(-2px)}}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+html.inking *,body:has(:is(input,textarea,math-field):focus-within) *{animation:none!important;transition:none!important}
+.term-card{display:inline-grid;transform-style:preserve-3d;touch-action:pan-y}.term-front,.term-back{grid-area:1/1;backface-visibility:hidden}.term-back{transform:rotateY(180deg)}

@@ -3,7 +3,7 @@
 
   let sequence = 0;
 
-  function mount(app, canUse = () => true, { code, onBack, onComplete, correctionStore } = {}) {
+  function mount(app, canUse = () => true, { code, onBack, onComplete, correctionStore, resumeKey, resume } = {}) {
     const E = window.MathIsleEquationEngine;
     const entry = window.MathIsleMathEntry;
     const ink = window.MathIsleHandwriting;
@@ -48,13 +48,19 @@
       });
     }
 
-    function start(code, number = 1) {
+    function start(code, number = 1, draft = null) {
       const questions = E.getSet(code, number);
       const topic = E.topics.find(item => item.code === code);
+      const link = document.getElementById('equation-review-link');
+      if (link) link.href = (app.hasAttribute('data-equations-standalone') ? 'index.html' : '') + '#practice?code=' + code;
       clearDrafts();
       run = {
         id: ++sequence, topic, number, questions, index: 0, drafts: [], answers: [], keyboardOpen: true, started: null, attemptId: window.crypto.randomUUID(),
       };
+      if(draft){
+        Object.assign(run,{index:draft.index,answers:draft.answers,drafts:draft.drafts,keyboardOpen:draft.keyboardOpen,attemptId:draft.attemptId});
+        (draft.ink||[]).forEach((page,i)=>{if(page)ink.pages.set('equations:'+run.id+':'+i,page)});
+      }
       renderQuestion();
       window.scrollTo(0, 0);
     }
@@ -115,14 +121,74 @@
         '" maxlength="110" autocomplete="off" spellcheck="false"></div>';
     }
 
+    function transferBoard(q) {
+      if (q.focus !== 'move') return '';
+      const sides = q.tex.split('=');
+      if (sides.length !== 2 || sides.some(side => !/^[+\-a-z0-9.]+$/i.test(side))) return '';
+      const slots = sides.map(side => '<span class="term-side">' +
+        side.match(/[+-]?[^+-]+/g).map(term => '<button class="term-card" type="button" data-term="' +
+          escape(term) + '">' + math(term) + '</button>').join('') + '</span>');
+      return '<details class="transfer-demo"><summary>试一试移项</summary><p>点一项，把它移到等号另一边。</p><div class="term-board">' +
+        slots.join('<span>' + math('=') + '</span>') + '</div></details>';
+    }
+
+    let dragStart;
+    app.addEventListener('pointerdown', event => {
+      const card=event.target.closest?.('.term-card');
+      if (!card) return;
+      dragStart={card,x:event.clientX}; card.setPointerCapture?.(event.pointerId);
+    });
+    app.addEventListener('pointercancel',()=>{dragStart=null});
+    app.addEventListener('pointerup',event=>{
+      if (!dragStart) return;
+      const {card,x}=dragStart;dragStart=null;
+      if(Math.abs(event.clientX-x)<8)return;
+      const target=document.elementFromPoint(event.clientX,event.clientY)?.closest('.term-side');
+      if(target && target!==card.parentElement && target.parentElement===card.parentElement.parentElement) move(card);
+      card.dataset.skipClick='1';setTimeout(()=>delete card.dataset.skipClick,0);
+    });
+    app.addEventListener('click', event => {
+      const card = event.target.closest?.('.term-card');
+      if (card && !card.dataset.skipClick) move(card);
+    });
+    function move(card) {
+      const oldFace=card.querySelector('.term-back')?.innerHTML||card.innerHTML;
+      const from = card.parentNode;
+      const to = [...from.parentNode.querySelectorAll('.term-side')].find(side => side !== from);
+      const start = card.getBoundingClientRect().left;
+      const term = card.dataset.term;
+      card.dataset.term = term.startsWith('-') ? '+' + term.slice(1) : '-' + term.replace(/^\+/, '');
+      to.append(card);
+      for (const side of [from, to]) {
+        side.querySelector('.term-zero')?.remove();
+        if (!side.children.length) side.innerHTML = '<span class="term-zero">' + math('0') + '</span>';
+        [...side.querySelectorAll('button')].forEach((button, index) => {
+          const signed = button.dataset.term;
+          button.innerHTML = math(index && !/^[+-]/.test(signed) ? '+' + signed : signed);
+        });
+      }
+      if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches && !document.documentElement.classList.contains('inking'))
+      {
+        const offset=start-card.getBoundingClientRect().left;
+        const front=document.createElement('span');front.className='term-front';front.innerHTML=oldFace;
+        const back=document.createElement('span');back.className='term-back';back.innerHTML=card.innerHTML;
+        card.replaceChildren(front,back);
+        const animation=card.animate?.([{transform:'translateX('+offset+'px) rotateY(0deg)'},
+          {offset:.5,transform:'translateX('+offset/2+'px) rotateY(90deg) scale(1.04)'},
+          {offset:.9,transform:'translateY(-1px) rotateY(180deg)'},{transform:'rotateY(180deg)'}],{duration:260,easing:'ease-out'});
+        const finish=()=>{if(back.parentNode===card)card.innerHTML=back.innerHTML};
+        if(animation)animation.onfinish=finish;else finish();
+      }
+    }
+
     function stepFields(q) {
-      return '<p class="equation-prompt">' + (q.decimalRoute && q.focus === 'clear' ? '写出下一行方程。可以先把小数分母化为整数，也可以给方程两边同乘一个数。' : '写出' + q.label + '后的方程。') + '</p><div class="equation-fields two">' +
+      return transferBoard(q) + '<p class="equation-prompt">' + (q.decimalRoute && q.focus === 'clear' ? '写出下一行方程。可以先把小数分母化为整数，也可以给方程两边同乘一个数。' : '写出' + q.label + '后的方程。') + '</p><div class="equation-fields two">' +
           field(q.focus + 'Left', '等号左边') + '<span class="equation-symbol" aria-hidden="true">' + math('=') +
           '</span>' + field(q.focus + 'Right', '等号右边') + '</div>';
     }
 
     function formBody(q) {
-      return parts(q).map(part => stepFields(stageFor(q, part))).join('');
+      return '<div class="answer-step-list">'+parts(q).map(part => stepFields(stageFor(q, part))).join('')+'</div>';
     }
 
     function steps(q) {
@@ -249,11 +315,11 @@
     }
 
     function correctionSummary(rows) {
-      const wrong = rows.filter(row => row.some(item => !item.firstCorrect));
+      const wrong = rows;
       return '<ul class="equation-error-list">' + wrong.map(row => {
         const q = run.questions[row[0].index];
         return '<li><b>第 ' + (row[0].index + 1) + ' 题</b> ' + row.map(item => {
-          const status = item.firstCorrect ? '首答正确' : item.corrected ? '✓ 已订正' : '✗ 待订正';
+          const status = item.firstCorrect ? '首答正确' : item.corrected ? '✓ 已订正' : '待订正';
           return '<span class="equation-part-status' + (!item.firstCorrect && !item.corrected ? ' needs-repair' : '') + '">' +
             partName(q, item.part) + ' ' + status + '</span>';
         }).join(' ') + '</li>';
@@ -270,7 +336,7 @@
         (item.corrected ? '已订正 ' : '首答正确 ') + previousExpression(item, item.corrected) + '</p>').join('');
       app.innerHTML = '<div class="equation-title"><div><p class="equation-chapter">' +
         topicLabel(run.topic) + ' · ' + setLabel(run.topic, run.number) + '</p><h1 tabindex="-1">有错题，请完成订正</h1></div></div>' +
-        '<section class="panel equation-result equation-correction-summary"><h2>✗ ' + wrongCount +
+        '<section class="panel equation-result equation-correction-summary"><h2>' + wrongCount +
         ' 道错题，还需订正 ' + outstanding.length + ' 步</h2><p><strong>首答答对 ' +
         (rows.length - wrongCount) + ' / ' + rows.length + ' 题</strong> · 用时 ' +
         durationText(state.elapsed) + '</p>' + correctionSummary(rows) +
@@ -286,6 +352,20 @@
 
       const form = app.querySelector('#equation-repair-form');
       const feedback = app.querySelector('#equation-repair-feedback');
+      const review = document.createElement('button');
+      review.onclick=()=>{
+        const rules={clear:'等式两边同乘各分母的公倍数，整数项也要乘。',expand:'括号外的因数乘括号里每一项。',move:'移项相当于在等号两边同时减去这一项。',combine:'同类项系数相加，字母和指数保持不变。',unit:'等式两边同除以未知数的系数。'};
+        const d=document.createElement('dialog');d.className='ratio-rule';
+        const text=document.createElement('p');text.textContent=rules[current.part];
+        const close=document.createElement('button');close.textContent='返回作答';close.onclick=()=>d.close();
+        d.append(text,close);document.body.append(d);d.onclose=()=>d.remove();d.showModal();
+      };
+      if (review) {
+        const hint = document.createElement('button');
+        hint.type = 'button'; hint.className = 'btn rule-hint'; hint.textContent = '看一眼法则';
+        hint.onclick = () => review.click();
+        form.prepend(hint);
+      }
       entry.install(form, 'equation', true, { variable: q.variable, open: run.keyboardOpen,
         onToggle: open => { if (run?.correction === state) run.keyboardOpen = open; } });
       ink.mount(app.querySelector('#equation-ink'), 'equations:' + run.id + ':' + i);
@@ -295,7 +375,7 @@
         const answer = Object.fromEntries(new FormData(form));
         const result = checkedPart(q, current.part, answer);
         if (!result.ok) {
-          feedback.textContent = '✗ 这一步仍有误. ' + (result.message || '请重新填写.').replaceAll('。', '.');
+          feedback.textContent = '这一步仍有误，请再检查. ' + (result.message || '请重新填写.').replaceAll('。', '.');
           return;
         }
         const tex = Object.fromEntries([...form.querySelectorAll('math-field')].map(field =>
@@ -317,7 +397,8 @@
       const total = rows.length;
       const correct = rows.filter(row => row.every(item => item.firstCorrect)).length;
       const { elapsed, at, runId } = run.correction;
-      const activity = onComplete?.({ id: runId, code: run.topic.code, correct, elapsed, at });
+      if(resumeKey)localStorage.removeItem(resumeKey);
+      const activity = onComplete?.({ id: runId, code: run.topic.code, number:run.number, solutions:run.questions.map((q,i)=>({tex:q.tex, lines:rows[i].map(item=>{const a=run.drafts[i]||{}; return [item.part+'Left',item.part+'Right'].map(k=>a[k]||entry.toLatex(run.answers[i][k]||'')).join('=')})})), flags:rows.map(row=>row.every(part=>part.firstCorrect)), correct, elapsed, at });
       if (correct < total) correctionStore?.clear(runId);
       clearDrafts();
       const duration = durationText(elapsed);
@@ -363,6 +444,13 @@
     }
     app.addEventListener('click', requireSession, true);
     app.addEventListener('submit', requireSession, true);
+    function persistDraft(){
+      if(!resumeKey||!run||run.correction||!app.querySelector('#equation-form'))return;
+      saveDraft(app.querySelector('#equation-form'));
+      const {number,index,answers,drafts,keyboardOpen,attemptId}=run;
+      try{localStorage.setItem(resumeKey,JSON.stringify({number,index,answers,drafts,keyboardOpen,attemptId,ink:run.questions.map((_,i)=>ink.pages.get('equations:'+run.id+':'+i))}))}catch{}
+    }
+    window.addEventListener('pagehide',persistDraft);
     const saved = correctionStore?.read();
     const savedTopic = saved?.kind === 'equation' && saved.curriculum === 3 && E.topics.find(topic => topic.code === saved.code);
     if (savedTopic && Number.isInteger(saved.number) && saved.number >= 1 && saved.number <= E.setCount &&
@@ -373,11 +461,12 @@
         attemptId: saved.runId, correction: { ...saved, repairs: saved.repairs || {} },
       };
       showCorrection(inspectAnswers());
-    } else if (code && E.topics.some(topic => topic.code === code)) start(code);
+    } else if (code && E.topics.some(topic => topic.code === code)) {let draft;try{draft=resume&&JSON.parse(localStorage.getItem(resumeKey))}catch{}start(code,draft?.number||1,draft||null)}
     else showTopics();
 
     return {
       destroy() {
+        window.removeEventListener('pagehide',persistDraft);persistDraft();
         clearDrafts();
         run = null;
         app.removeEventListener('click', requireSession, true);
@@ -389,5 +478,5 @@
 
   window.MathIsleEquationPractice = { mount };
   const standalone = document.querySelector('[data-equations-standalone]');
-  if (standalone) mount(standalone);
+  if (standalone) mount(standalone, undefined, { code: new URLSearchParams(location.search).get('topic') });
 })();

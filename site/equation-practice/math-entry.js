@@ -16,6 +16,7 @@ function toLatex(value){return String(value||'').replace(/(-?\d+)又(\d+)\/(\d+)
 let ready;function load(){if(root.MathfieldElement)return Promise.resolve();return ready||(ready=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='assets/mathlive/0.111.4/mathlive.min.js';s.onload=()=>{root.MathfieldElement.fontsDirectory='assets/mathlive/0.111.4/fonts';root.MathfieldElement.soundsDirectory=null;root.MathfieldElement.computeEngine=null;resolve()};s.onerror=()=>{ready=null;reject(Error('公式输入未加载，请刷新后重试。'))};document.head.append(s)}))}
 const contexts=new WeakMap();
 let nativeKeyboard=false;
+let sameScreen=true;
 function install(form,kind='algebra',compact=false,disclosure){
  if(contexts.has(form)){sync(contexts.get(form));return}
  const inputs=[...form.querySelectorAll('input:not([type=radio]):not([type=checkbox]):not([type=hidden])')];if(!inputs.length)return;
@@ -23,23 +24,28 @@ function install(form,kind='algebra',compact=false,disclosure){
  inputs.forEach(input=>{input.required=false;input.hidden=true;input.setAttribute('aria-hidden','true')});
  const loading=document.createElement('p');loading.className='input-help';loading.textContent='正在准备公式输入…';form.append(loading);
  // Block submission until the editor is ready and all visible expressions are complete.
- form.addEventListener('submit',ev=>{let message='';if(!ctx.fields.length)message='公式输入还在加载，请稍候。';else for(const f of ctx.fields){try{f.input.value=toLegacy(f.mf.value,kind);if(!f.input.value)throw Error('请填写每一空的答案。')}catch(err){message=err.message;form.dispatchEvent(new CustomEvent('math-entry-invalid',{detail:{input:f.input}}));(ctx.nativeMode?f.input:f.mf).focus();break}}if(message){ev.preventDefault();ev.stopImmediatePropagation();loading.hidden=false;loading.textContent=message}},true);
+ form.addEventListener('submit',ev=>{let message='';if(!ctx.fields.length)message='公式输入还在加载，请稍候。';else for(const f of ctx.fields){if(f.input.disabled || (form.dataset.repair && !f.mf.value))continue;try{f.input.value=toLegacy(f.mf.value,kind);if(!f.input.value)throw Error('请填写每一空的答案。')}catch(err){message=err.message;form.dispatchEvent(new CustomEvent('math-entry-invalid',{detail:{input:f.input}}));(ctx.nativeMode?f.input:f.mf).focus();break}}if(message){ev.preventDefault();ev.stopImmediatePropagation();loading.hidden=false;loading.textContent=message}},true);
  load().then(()=>{if(!form.isConnected)return;loading.hidden=true;
  for(const input of inputs){const mf=document.createElement('math-field');mf.id=input.id?input.id+'-math':'';mf.setAttribute('aria-label',input.getAttribute('aria-label')||input.labels?.[0]?.textContent||'你的答案');mf.mathVirtualKeyboardPolicy='manual';mf.smartFence=true;mf.defaultMode='math';mf.value=input.dataset.latex||toLatex(input.value);mf.readOnly=input.readOnly||input.disabled;input.after(mf);const f={input,mf};ctx.fields.push(f);ctx.active||=f;
  input.setAttribute('inputmode','text');input.setAttribute('autocapitalize','off');input.setAttribute('autocorrect','off');input.spellcheck=false;
- if (kind === 'equation') {
-   const han = /\p{Script=Han}/u;
-   for (const control of [input,mf]) {
-     control.lang='en';
-     control.addEventListener('beforeinput',event=>{
-       if (event.cancelable && han.test(event.data || '')) event.preventDefault();
-     },true);
-     const sanitize = ()=>{
-       if (han.test(control.value)) control.value=control.value.replace(/\p{Script=Han}/gu,'');
-     };
-     control.addEventListener('input',sanitize,true);
-     control.addEventListener('compositionend',sanitize,true);
+ // MathLive ships the AsciiMath shortcut xx → times. Preserve algebraic letters.
+ const shortcuts={...mf.inlineShortcuts};delete shortcuts.xx;mf.inlineShortcuts=shortcuts;
+ const invalid=/[\p{Script=Han}\u3000\uFF01-\uFF60]/u;
+ const notice=()=>{loading.hidden=false;loading.textContent='请用英文字母和半角符号；乘法可点 ×。'};
+ for (const control of [input,mf]) {
+   control.lang='en';control.setAttribute('autocorrect','off');control.setAttribute('autocapitalize','off');
+   control.addEventListener('beforeinput',event=>{
+     if(!event.isComposing && event.cancelable && invalid.test(event.data||'')){event.preventDefault();notice()}
+   },true);
+   control.addEventListener('paste',event=>{
+     if(invalid.test(event.clipboardData?.getData('text/plain')||'')){event.preventDefault();event.stopImmediatePropagation();notice()}
+   },true);
+   function sanitize(event){
+     if((control===input && !ctx.nativeMode) || event.isComposing || !invalid.test(control.value))return;
+     control.value=control.value.replace(/[\p{Script=Han}\u3000\uFF01-\uFF60]/gu,'');
+     queueMicrotask(notice);
    }
+   control.addEventListener('input',sanitize,true);control.addEventListener('compositionend',sanitize,true);
  }
  input.addEventListener('focus',()=>{ctx.active=f;sync(ctx)});
  input.addEventListener('input',()=>{if(!ctx.nativeMode)return;mf.value=toLatex(input.value.normalize('NFKC'));input.dataset.latex=mf.value;loading.hidden=true});
@@ -47,6 +53,7 @@ function install(form,kind='algebra',compact=false,disclosure){
  form.dispatchEvent(new Event('math-entry-ready'));
  const section=document.createElement('section');section.className='formula-keypad';section.setAttribute('aria-label','数学输入键盘');ctx.section=section;
  const keys=['7','8','9','分数','乘方','⌫','4','5','6','+','−','清空','1','2','3','(',')','退出','0','.','←','→','↑','↓'];
+ if(form.id==='spForm' && kind!=='equation')keys[keys.indexOf('↑')]='×';
  if(kind==='equation')keys[keys.indexOf('乘方')]='×';
  const names={'⌫':'删除','←':'光标左移','→':'光标右移','↑':'光标上移','↓':'光标下移','退出':'移到分数或指数后','分数':'插入分数','乘方':'插入指数'};
  const mathLabels={'分数':'\\frac{\\square}{\\square}','乘方':'x^{\\square}','×':'\\times','÷':'\\div','−':'-','π':'\\pi','←':'\\leftarrow','→':'\\rightarrow','↑':'\\uparrow','↓':'\\downarrow'};
@@ -61,14 +68,14 @@ function install(form,kind='algebra',compact=false,disclosure){
   details.className='keypad-disclosure';
   const summary=document.createElement('summary');
   summary.textContent='打开公式键盘';
-  if(disclosure){
-   details.open=disclosure.open;
+  if(disclosure || form.id==='spForm'){
+   details.open=disclosure?.open??true;
    const updateLabel=()=>{summary.textContent=details.open?'隐藏公式键盘':'显示公式键盘'};
    updateLabel();
    details.addEventListener('toggle',()=>{
     if(!details.isConnected)return;
     updateLabel();
-    disclosure.onToggle(details.open);
+    disclosure?.onToggle(details.open);
    });
   }
   details.append(summary,section);
@@ -86,19 +93,33 @@ function install(form,kind='algebra',compact=false,disclosure){
   if(details)details.hidden=ctx.nativeMode;else section.hidden=ctx.nativeMode;
   keyboardSwitch.textContent=ctx.nativeMode?'使用公式键盘':'使用系统键盘';
   keyboardSwitch.setAttribute('aria-pressed',String(ctx.nativeMode));
-  if(focus){const field=ctx.active;if(field)(ctx.nativeMode?field.input:field.mf).focus({preventScroll:true})}
+  ctx.refreshView?.();if(focus){const field=ctx.active;if(field)(ctx.nativeMode?field.input:field.mf).focus({preventScroll:true})}
  }
  keyboardSwitch.onclick=()=>{
   ctx.nativeMode=!ctx.nativeMode;nativeKeyboard=ctx.nativeMode;
   if(!ctx.nativeMode){const details=form.querySelector('.keypad-disclosure');if(details)details.open=true}
   applyKeyboardMode(true);
  };
+ const panel=form.closest('.sp-exercise,.equation-workbench .exercise');
+ if(panel && (form.id==='spForm'||form.id==='equation-form')){
+   const bar=document.createElement('div');bar.className='answer-view-bar';
+   const label=document.createElement('strong'),toggle=document.createElement('button');
+   toggle.type='button';toggle.className='text-button';bar.append(label,toggle);panel.prepend(bar);
+   const refreshView=()=>{
+     const active=sameScreen && !ctx.nativeMode && ctx.fields.some(f=>!f.mf.readOnly);
+     panel.classList.toggle('answer-same-screen',active);
+     const caption=document.querySelector('#spPosition')?.textContent||document.querySelector('.equation-progress span')?.textContent||'专项作答';if(label.textContent!==caption)label.textContent=caption;
+     const text=active?'返回完整页面':'同屏作答';if(toggle.textContent!==text)toggle.textContent=text;toggle.hidden=ctx.nativeMode;toggle.setAttribute('aria-pressed',String(active));
+   };
+   ctx.refreshView=refreshView;
+   toggle.onclick=()=>{sameScreen=!panel.classList.contains('answer-same-screen');refreshView()};
+   refreshView();
+ }
  form.append(keyboardSwitch);applyKeyboardMode(false);
  section.addEventListener('pointerdown',ev=>{if(ev.target.closest('button'))ev.preventDefault()});section.addEventListener('click',ev=>{if(ev.target.closest('.keypad-next')){const a=ctx.fields.filter(f=>!f.mf.readOnly&&!f.mf.closest('[hidden]'));ctx.active=a[(a.indexOf(ctx.active)+1)%a.length];ctx.active?.mf.focus();return}const b=ev.target.closest('[data-math-key]');if(!b||!ctx.active||ctx.active.mf.readOnly)return;const mf=ctx.active.mf,k=b.dataset.mathKey;mf.focus({preventScroll:true});const cmds={'⌫':'deleteBackward','←':'moveToPreviousChar','→':'moveToNextChar','↑':'moveUp','↓':'moveDown','退出':'moveAfterParent'};
  if(cmds[k])mf.executeCommand(cmds[k]);else if(k==='清空'){mf.executeCommand('selectAll');mf.executeCommand('deleteBackward')}else if(k==='分数')mf.insert('\\frac{#0}{#?}',{selectionMode:'placeholder'});else if(k==='乘方')mf.executeCommand('moveToSuperscript');else mf.insert({'−':'-','π':'\\pi','×':'\\times','÷':'\\div'}[k]||k);mf.dispatchEvent(new Event('input',{bubbles:true}));sync(ctx)});sync(ctx);
  }).catch(err=>{loading.hidden=false;loading.textContent=err.message});
 }
-function sync(ctx){for(const {input,mf} of ctx.fields){const locked=input.readOnly||input.disabled;if(mf.readOnly!==locked)mf.readOnly=locked}const editable=ctx.fields.filter(f=>!f.mf.readOnly&&!(ctx.nativeMode?f.input:f.mf).closest('[hidden]'));if(!editable.includes(ctx.active))ctx.active=editable[0];ctx.section?.querySelectorAll('[data-math-key]').forEach(b=>b.disabled=!ctx.active);const next=ctx.section?.querySelector('.keypad-next');if(next)next.hidden=editable.length<2}
+function sync(ctx){ctx.refreshView?.();for(const {input,mf} of ctx.fields){const locked=input.readOnly||input.disabled;if(mf.readOnly!==locked)mf.readOnly=locked}const editable=ctx.fields.filter(f=>!f.mf.readOnly&&!(ctx.nativeMode?f.input:f.mf).closest('[hidden]'));if(!editable.includes(ctx.active))ctx.active=editable[0];ctx.section?.querySelectorAll('[data-math-key]').forEach(b=>b.disabled=!ctx.active);const next=ctx.section?.querySelector('.keypad-next');if(next)next.hidden=editable.length<2}
 root.MathIsleMathEntry={install,toLegacy,toLatex,load};
 })(window);
-

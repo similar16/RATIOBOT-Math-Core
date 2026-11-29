@@ -28,7 +28,7 @@ function addEquationCards(grid){
  const E=window.MathIsleEquationEngine;
  grid.insertAdjacentHTML('beforeend',E.topics.map(({code,name})=>
   '<button type="button" class="sp-category" data-equation-code="'+code+'">'+
-  '<span class="sp-tag" style="--sp-color:#B9DCD3">'+code+'</span><b>'+esc(name)+'</b>'+
+  '<span class="sp-tag" style="--sp-color:#B9DCD3">'+displayCode(code)+'</span><b>'+esc(name)+'</b>'+
   '<small>'+E.setCount+'套 · 每套'+E.questionCount+'题</small></button>'
  ).join(''));
  grid.querySelectorAll('[data-equation-code]').forEach(button=>{
@@ -76,7 +76,7 @@ async function openEquations(code, pending = null){
  const back=page.querySelector('#spEquationBack');
  back.onclick=()=>returnToMenu(code);
  try{
-  const files = ['math-entry.js','handwriting.js','equations.js','equations.css'];
+  const files = ['answer-view.css','math-entry.js','handwriting.js','equations.js','equations.css'];
   if (!window.MathIsleEquationEngine) files.unshift('equation-engine.js');
   await Promise.all(files.map(loadEquationAsset));
   if(opening!==token||!check())return;
@@ -159,18 +159,20 @@ function resumePending() {
  return false;
 }
 
-const categories=[...new Set(cards.map(c=>c.code))].sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
+const displayCodes=Object.freeze({C2:'B1', B7:'B2', A1:'B3', A3:'B4', A4:'B5', A5:'B6', A9:'B7', A6:'B8', A7:'B9', A8:'B10', B3:'C1', B8:'C2', B1:'C3', B2:'C4', B4:'C5', B5:'C6', B6:'C7', C3:'C8', D1:'D1', D2:'D2', D3:'D3', D4:'D4', D5:'D5', D6:'D6'});
+const displayCode=value=>String(value??'').replace(/^[A-D]\d+(?=-|$)/,code=>displayCodes[code]||code);
+const categories=[...new Set(cards.map(c=>c.code))].sort((a,b)=>displayCode(a).localeCompare(displayCode(b),'en',{numeric:true}));
 function check(){if(identity()!==owner||!B.ready()){reset();B.go('account');return false;}return true;}
 function header(){return '<div class="page-heading"><div><div class="eyebrow">PART G · SPECIAL PRACTICE</div><h2>专项加练</h2><p>每类50套，每套5题。选定题型后，可在练习页切换套号。</p></div><button type="button" class="ghost" id="spHome">返回首页</button></div>';}
 function common(){page.querySelector('#spHome').onclick=()=>B.go('home');}
-function history(){const records=progress().records||[];return '<div class="sp-history"><h3>最近专项练习</h3>'+(records.slice(0,10).map(r=>'<div class="sp-record">'+esc(r.title)+' · '+esc(r.cardId)+' · 首答 '+r.correct+'/5'+(r.corrected?' · 已订正':'')+' · '+esc(new Date(r.at).toLocaleString('zh-CN'))+'</div>').join('')||'<p>完成第一组后，记录会保存在当前学生账号。</p>')+'</div>';}
+function history(){const records=progress().records||[];return '<div class="sp-history"><h3>最近专项练习</h3>'+(records.slice(0,10).map(r=>'<div class="sp-record">'+esc(r.title)+' · '+esc(displayCode(r.cardId))+' · 首答 '+r.correct+'/5'+(r.corrected?' · 已订正':'')+' · '+esc(new Date(r.at).toLocaleString('zh-CN'))+'</div>').join('')||'<p>完成第一组后，记录会保存在当前学生账号。</p>')+'</div>';}
 function menu(){
  closeEquations();run=null;token++;
  if(!B.ready()){page.innerHTML=header()+'<div class="sp-empty">请先登录学生账号。</div>';common();return;}
  owner=identity();
  if (resumePending()) return;
  const best=progress().best||{};
- page.innerHTML=header()+'<div class="sp-grid">'+categories.map(code=>{const group=cards.filter(c=>c.code===code),c=group[0],done=group.filter(x=>best[x.id]===5).length;return '<button type="button" class="sp-category" data-code="'+code+'"><span class="sp-tag" style="--sp-color:#'+c.color+'">'+code+'</span><b>'+esc(c.title)+'</b><small>'+group.length+'套 · 每套5题 · 已全对 '+done+'/'+group.length+' 套</small></button>';}).join('')+'</div>'+history();
+ page.innerHTML=header()+'<div class="sp-grid">'+categories.map(code=>{const group=cards.filter(c=>c.code===code),c=group[0],done=group.filter(x=>best[x.id]===5).length;return '<button type="button" class="sp-category" data-code="'+code+'"><span class="sp-tag" style="--sp-color:#'+c.color+'">'+displayCode(code)+'</span><b>'+esc(c.title)+'</b><small>'+group.length+'套 · 每套5题 · 已全对 '+done+'/'+group.length+' 套</small></button>';}).join('')+'</div>'+history();
  common();
  page.querySelectorAll('[data-code]').forEach(b=>b.onclick=()=>choose(b.dataset.code));
  loadEquationCards(page.querySelector('.sp-grid'));
@@ -196,10 +198,37 @@ function start(c){
 }
 function renderCard(c){
  closeEquations();token++;run={card:c,owner,started:performance.now(),submitted:false,runId:'sp-'+Date.now()+'-'+Math.random().toString(36).slice(2)};
- page.innerHTML=header()+'<div class="sp-toolbar"><button type="button" class="ghost" id="spBack">← 专项目录</button><span class="sp-tag" style="--sp-color:#'+c.color+'">'+c.code+'</span><h3>'+esc(c.title)+'</h3><label>套号 <select id="spSet">'+cards.filter(x=>x.code===c.code).map(x=>'<option value="'+x.id+'" '+(x.id===c.id?'selected':'')+'>'+String(x.set).padStart(2,'0')+'</option>').join('')+'</select></label></div><p class="sp-hint">'+(c.code==='B8'?'根据已知条件，直接写出所求代数式的值。':c.code==='C3'?'依据数轴和所给条件化简，合并同类项。输入示例：3a-b。':c.code==='B7'?'求出所有符合等式的 x 值，每格填一个解，顺序不限。':c.code==='B6'?'下列各式的值都与 x 的取值无关。直接填写各参数的值，分数可用 / 输入。':['B4','B5','C3'].includes(c.code)?'直接写出化简结果，同类项要合并。输入示例：2x+3。':c.code==='A9'?'先约分，再相乘，答案写成最简形式。分数输入示例：-3/4。':c.code==='B1'?'填写系数与次数，π可输入pi。':c.code==='B2'?'填写项数与次数。':'直接写出答案。分数可用 / 输入。')+'</p>'+(c.value?'<div class="sp-formula">已知 '+math('a='+frac(c.value))+'</div>':'')+axis(c)+'<form id="spForm">'+c.questions.map((q,i)=>'<article class="sp-question"><b>第'+(i+1)+'题</b>'+(c.conditions?.[i]?'<p>已知 '+math(c.conditions[i])+'</p>':'')+(c.diagrams?.[i]?axis({diagram:c.diagrams[i]}):'')+'<div class="sp-formula">'+math(q)+'</div><div class="sp-inputs">'+input(c,i)+'</div><div id="spFeedback'+i+'" class="sp-feedback" aria-live="polite"></div></article>').join('')+'<button id="spSubmit" class="primary" type="submit">提交5题</button><div id="spNotice" role="status"></div></form><div id="spResult"></div>';common();
+ page.innerHTML=header()+'<div class="sp-toolbar"><button type="button" class="ghost" id="spBack">← 专项目录</button><span class="sp-tag" style="--sp-color:#'+c.color+'">'+displayCode(c.code)+'</span><h3>'+esc(c.title)+'</h3><label>套号 <select id="spSet">'+cards.filter(x=>x.code===c.code).map(x=>'<option value="'+x.id+'" '+(x.id===c.id?'selected':'')+'>'+String(x.set).padStart(2,'0')+'</option>').join('')+'</select></label></div><p class="sp-hint">'+(c.code==='B8'?'根据已知条件，直接写出所求代数式的值。':c.code==='C3'?'依据数轴和所给条件化简，合并同类项。输入示例：3a-b。':c.code==='B7'?'求出所有符合等式的 x 值，每格填一个解，顺序不限。':c.code==='B6'?'下列各式的值都与 x 的取值无关。直接填写各参数的值，分数可用 / 输入。':['B4','B5','C3'].includes(c.code)?'直接写出化简结果，同类项要合并。输入示例：2x+3。':c.code==='A9'?'先约分，再相乘，答案写成最简形式。分数输入示例：-3/4。':c.code==='B1'?'填写系数与次数，π可输入pi。':c.code==='B2'?'填写项数与次数。':'直接写出答案。分数可用 / 输入。')+'</p>'+(c.value?'<div class="sp-formula">已知 '+math('a='+frac(c.value))+'</div>':'')+axis(c)+('<section class="sp-exercise"><form id="spForm">')+c.questions.map((q,i)=>'<article class="sp-question"><b>第'+(i+1)+'题</b>'+(c.conditions?.[i]?'<p>已知 '+math(c.conditions[i])+'</p>':'')+(c.diagrams?.[i]?axis({diagram:c.diagrams[i]}):'')+'<div class="sp-formula">'+math(q)+'</div><div class="sp-inputs">'+input(c,i)+'</div><div id="spFeedback'+i+'" class="sp-feedback" aria-live="polite"></div></article>').join('')+'<button id="spSubmit" class="primary" type="submit">提交5题</button><div id="spNotice" role="status"></div></form><div id="spResult"></div></section>';common();
  page.querySelector('#spBack').onclick=()=>{if(!run.submitted&&!window.confirm('返回目录？未提交的答案不会保存。'))return;menu();};
  page.querySelector('#spSet').onchange=e=>{if(!run.submitted&&!window.confirm('切换套号？未提交的答案不会保存。')){e.target.value=c.id;return;}start(cards.find(x=>x.id===e.target.value));};
  page.querySelector('#spForm').onsubmit=submit;
+ const form=page.querySelector('#spForm');
+ if(c.code!=='C2'){
+   const rows=[...form.querySelectorAll('.sp-question')];
+   const nav=document.createElement('div');nav.className='ratio-question-nav';
+   nav.innerHTML='<button type="button" class="ghost">上一题</button><span id="spPosition"></span><button id="spForward" type="button" class="primary">下一题</button>';
+   form.querySelector('#spSubmit').before(nav);
+   const [prev,next]=nav.querySelectorAll('button');
+   const show=i=>{
+     run.index=i;rows.forEach((r,n)=>r.hidden=n!==i);
+     prev.disabled=i===0;next.hidden=i===rows.length-1;
+     form.querySelector('#spSubmit').hidden=!run.pending && !next.hidden;
+     nav.querySelector('span').textContent='第 '+(i+1)+' / '+rows.length+' 题';
+     if(form.dataset.ready)window.MathIsleMathEntry.install(form,'algebra',true);
+   };
+   if(c.value||c.diagram){
+     const source=page.querySelector('.sp-hint + .sp-formula')||page.querySelector('.sp-axis');
+     if(source)rows.forEach(r=>{const context=source.cloneNode(true);context.classList.add('same-screen-context');r.prepend(context)});
+   }
+   run.show=show;prev.onclick=()=>show(Math.max(0,run.index-1));next.onclick=()=>show(Math.min(rows.length-1,run.index+1));
+   form.addEventListener('math-entry-invalid',ev=>{const i=rows.indexOf(ev.detail.input.closest('.sp-question'));if(i>=0)show(i)});
+   show(0);
+   Promise.all(['equations.css','answer-view.css','math-entry.js'].map(loadEquationAsset)).then(()=>{
+     if(!form.isConnected)return;
+     form.dataset.ready='1';window.MathIsleMathEntry.install(form,'algebra',true);
+   }).catch(()=>{if(form.isConnected)form.querySelector('#spNotice').textContent='公式键盘加载失败，可用系统键盘继续作答。'});
+ }
+
 }
 function readFields(form, card) {
  return card.answers.map((row, i) => row.map((_, j) =>
@@ -214,7 +243,7 @@ function captureMistakes(card, values, firstFlags) {
   const variant = others[(Math.max(1, Number(card.set) || 1) - 1) % others.length];
   void window.MistakeBook?.capture({
    sourceKey:'special:'+card.id+':'+i, source:'G区 专项加练', kind:'special-'+card.code,
-   topic:card.code+' · '+card.title, question:fullQuestion(card,i),
+   topic:displayCode(card.code)+' · '+card.title, question:fullQuestion(card,i),
    correctAnswer:card.answers[i].join('||'), studentAnswer:values[i].join('||'),
    variantQuestion:variant ? fullQuestion(variant,i) : '', variantAnswer:variant?.answers[i]?.join('||') || ''
   });
@@ -251,7 +280,11 @@ function drawFields(form, card, pending, first) {
    for (const control of controls) {
     control.disabled = answer != null;
     if (control.type === 'radio') control.checked = control.value === answer;
-    else control.value = answer ?? '';
+    else {
+      control.value=answer??'';
+      const editor=control.parentElement.querySelector('math-field');
+      if(editor){editor.value=window.MathIsleMathEntry.toLatex(control.value);editor.readOnly=control.disabled;}
+    }
     control.setAttribute('aria-invalid', String(answer == null));
     if (answer == null) {
      control.setAttribute('aria-describedby', feedback.id);
@@ -273,7 +306,9 @@ function renderCorrection(retried = false) {
  page.querySelector('#spBack').disabled = true;
  page.querySelector('#spSubmit').textContent = remaining.length ? '检查订正' : '保存本组结果';
  page.querySelector('#spNotice').textContent = '';
+ form.dataset.repair='1';
  drawFields(form, card, pending, first);
+ if(run.show)run.show(remaining[0]?.i??0);
  summary.className = 'sp-correction-summary';
  const time = window.RatioAutumnBreak?.time(pending.elapsed) ?? (pending.elapsed/1000).toFixed(2)+' 秒';
  const items = [...new Set(remaining.map(({i}) => i))].map(i => {
@@ -288,7 +323,7 @@ function renderCorrection(retried = false) {
  summary.querySelectorAll('[data-sp-jump]').forEach(b => {
   b.onclick = () => {
    const article = page.querySelector('#spFeedback'+b.dataset.spJump).closest('.sp-question');
-   article.querySelector('input:not(:disabled)')?.focus();
+   run.show?.(Number(b.dataset.spJump));(article.querySelector('math-field:not([readonly])')||article.querySelector('input:not(:disabled)'))?.focus();
   };
  });
  summary.querySelector('h3').focus();
@@ -334,6 +369,10 @@ async function finishCard(current, pending) {
  });
  if (wrong.length) window.RatioPracticeCorrections.clear(owner, current.runId);
  current.submitted = true;
+ page.querySelector('.answer-same-screen')?.classList.remove('answer-same-screen');
+ page.querySelector('.answer-view-bar')?.remove();
+ page.querySelector('.ratio-question-nav')?.remove();
+ page.querySelectorAll('.sp-question').forEach(r=>r.hidden=false);
  const form = page.querySelector('#spForm'), summary = page.querySelector('#spResult');
  drawFields(form, card, pending, first);
  form.querySelectorAll('input,button').forEach(control => control.disabled = true);
