@@ -583,7 +583,7 @@ const STORAGE='equation-score-race-v3',fragment=new URLSearchParams(location.has
 const seat=['0','1'].includes(fragment.get('seat'))?Number(fragment.get('seat')):null;
 const linkMode=fragment.get('via');
 const onWeb=/^https?:$/.test(location.protocol)&&document.querySelector('meta[name="equation-room-service"]').content==='native';
-const sources={ratiobot:{title:'RatioBot 首页',url:'https://similar16.github.io/RATIOBOT-Math-Core/'},mathisle:{title:'数学游乐场',url:'https://mathisle-ui-prototype.similar320.chatgpt.site/#games'}};
+const sources={ratiobot:{title:'数学游戏',url:'https://similar16.github.io/RATIOBOT-Math-Core/#games'},mathisle:{title:'数学游乐场',url:'https://mathisle-ui-prototype.similar320.chatgpt.site/#games'}};
 const originName=new URLSearchParams(location.search).get('from');
 const portal=Object.hasOwn(sources,originName)?sources[originName]:null;
 function inCover(){return seat===null&&location.hash!=='#play'}
@@ -591,7 +591,7 @@ function portalHome(){
  const isInstalled=location.pathname.endsWith('/games/equation-spotlight/index.html');
  if(!isInstalled)return portal.url;
  const url=new URL('../../',location.href);
- if(originName==='mathisle')url.hash='games';
+ url.hash='games';
  return url.href;
 }
 function goBack(){
