@@ -159,7 +159,7 @@ function resumePending() {
  return false;
 }
 
-const displayCodes=Object.freeze({C2:'B1', B7:'B2', A1:'B3', A3:'B4', A4:'B5', A5:'B6', A9:'B7', A6:'B8', A7:'B9', A8:'B10', B3:'C1', B8:'C2', B1:'C3', B2:'C4', B4:'C5', B5:'C6', B6:'C7', C3:'C8', D1:'D1', D2:'D2', D3:'D3', D4:'D4', D5:'D5', D6:'D6'});
+const displayCodes=Object.freeze({C2:'T1', B7:'T2', A1:'B1', A3:'B2', A4:'B3', A5:'B4', A9:'B5', A6:'B6', A7:'B7', A8:'B8', B3:'C1', B8:'C2', B1:'C3', B2:'C4', B4:'C5', B5:'C6', B6:'C7', C3:'T3', D1:'D1', D2:'D2', D3:'D3', D4:'D4', D5:'D5', D6:'D6'});
 const displayCode=value=>String(value??'').replace(/^[A-D]\d+(?=-|$)/,code=>displayCodes[code]||code);
 const categories=[...new Set(cards.map(c=>c.code))].sort((a,b)=>displayCode(a).localeCompare(displayCode(b),'en',{numeric:true}));
 function check(){if(identity()!==owner||!B.ready()){reset();B.go('account');return false;}return true;}
@@ -172,7 +172,10 @@ function menu(){
  owner=identity();
  if (resumePending()) return;
  const best=progress().best||{};
- page.innerHTML=header()+'<div class="sp-grid">'+categories.map(code=>{const group=cards.filter(c=>c.code===code),c=group[0],done=group.filter(x=>best[x.id]===5).length;return '<button type="button" class="sp-category" data-code="'+code+'"><span class="sp-tag" style="--sp-color:#'+c.color+'">'+displayCode(code)+'</span><b>'+esc(c.title)+'</b><small>'+group.length+'套 · 每套5题 · 已全对 '+done+'/'+group.length+' 套</small></button>';}).join('')+'</div>'+history();
+ const isExam=code=>displayCode(code).startsWith('T');
+ const cardFor=code=>{const group=cards.filter(c=>c.code===code),c=group[0],done=group.filter(x=>best[x.id]===5).length;return '<button type="button" class="sp-category" data-code="'+code+'"><span class="sp-tag" style="--sp-color:#'+c.color+'">'+displayCode(code)+'</span><b>'+esc(c.title)+'</b><small>'+group.length+'套 · 每套5题 · 已全对 '+done+'/'+group.length+' 套</small></button>';};
+ const examGroup='<details class="sp-exam"><summary>常考题型</summary><div class="sp-grid">'+categories.filter(isExam).map(cardFor).join('')+'</div></details>';
+ page.innerHTML=header()+'<div class="sp-grid">'+categories.filter(code=>!isExam(code)).map(cardFor).join('')+'</div>'+examGroup+history();
  common();
  page.querySelectorAll('[data-code]').forEach(b=>b.onclick=()=>choose(b.dataset.code));
  loadEquationCards(page.querySelector('.sp-grid'));
