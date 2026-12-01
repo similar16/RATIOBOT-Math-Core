@@ -9,31 +9,122 @@
     {id:'D5', title:'系数化为一', short:'等式两边都除以未知数的系数。', steps:['读出未知数的系数，包括它的符号。','两边都除以这个非零系数，写出方程的解。']},
     {id:'D6', title:'混合练习', short:'观察方程的形式，逐行变形。', steps:['先看是否需要去分母、去括号。','移项、合并同类项，再将未知数的系数化为一。']}
   ];
+  const property1 = {
+    id:'property1', icon:'±', title:'等式的基本性质 1',
+    short:'等式两边都加上（或减去）同一个数或整式，所得结果仍是等式。',
+    steps:['看清两边加上或减去的对象。','两边的操作和对象要对应。'],
+    symbols:['a=b\\quad\\Longrightarrow\\quad a\\pm m=b\\pm m'],
+    original:['2x+1','5'],
+    options:[
+      {label:'保持原样', op:'', result:['2x+1','5']},
+      {label:'减去 1', op:'-1', result:['2x','4']},
+      {label:'加上 3', op:'+3', result:['2x+4','8']},
+      {label:'减去 2x', op:'-2x', result:['1','5-2x']},
+      {label:'加上 x+1', op:'+(x+1)', result:['3x+2','x+6']},
+      {label:'减去 x+1', op:'-(x+1)', result:['x','4-x']}
+    ], practice:'D3'
+  };
+  const property2 = {
+    id:'property2', icon:'×÷', title:'等式的基本性质 2',
+    short:'等式两边都乘（或除以）同一个数（除数不能为 0），所得结果仍是等式。',
+    steps:['看清两边同乘或同除的数。','做除法前先检查除数。'],
+    symbols:['a=b\\quad\\Longrightarrow\\quad am=bm','a=b,\\ m\\ne 0\\quad\\Longrightarrow\\quad \\frac{a}{m}=\\frac{b}{m}'],
+    original:['-2x','4'],
+    options:[
+      {label:'保持原样', op:'', result:['-2x','4']},
+      {label:'除以 −2', op:'\\div(-2)', result:['x','-2']},
+      {label:'乘以 −2', op:'\\times(-2)', result:['4x','-8']},
+      {label:'除以 2', op:'\\div 2', result:['-x','2'], factor:'half'},
+      {label:'乘以 1/2', op:'\\times\\frac12', result:['-x','2'], factor:'half'},
+      {label:'乘以 0', op:'\\times 0', result:['0','0'], zeroProduct:true},
+      {label:'除以 0', op:'\\div 0', undefined:true}
+    ], practice:'D5'
+  };
+  const properties=[property1,property2];
+  const math=tex=>root.katex.renderToString(tex,{trust:false,output:'htmlAndMathml'});
+  const box=tex=>'<div class="eq-lab-formula">'+math(tex)+'</div>';
+  function propertyText(p){
+    return '<p class="eq-source">苏科版七上 · 第 107 页</p><p class="eq-law-text">'+p.short+'</p>'+
+      p.symbols.map(line=>'<div class="eq-symbols">'+math(line)+'</div>').join('');
+  }
+  function mountProperty(host,p,openPractice){
+    const optionList=p.options.map((o,i)=>'<option value="'+i+'">'+o.label+'</option>').join('');
+    host.innerHTML=propertyText(p)+'<section class="eq-manip"><h4>两边怎样变，等式仍成立？</h4>'+
+      box(p.original.join('='))+'<div class="eq-operands">'+['左边','右边'].map((side,i)=>
+        '<label>'+side+'<select data-side="'+i+'">'+optionList+'</select></label>').join('')+'</div>'+
+      '<div data-preview class="eq-symbols"></div><div class="eq-lab-actions"><button type="button" data-test>检验变形</button></div>'+
+      '<div class="eq-lab-feedback" role="status"></div></section>'+
+      '<div class="eq-lab-actions"><button type="button" data-practice>去练 '+p.practice+' '+(p===property1?'移项':'系数化为一')+'</button></div>';
+    const selects=[...host.querySelectorAll('[data-side]')], status=host.querySelector('[role=status]');
+    const choices=()=>selects.map(s=>p.options[Number(s.value)]);
+    function expression(i,option){
+      const side=p.original[i];
+      return option.op&&p===property2?'('+side+')'+option.op:side+option.op;
+    }
+    function preview(){
+      status.replaceChildren();
+      const [l,r]=choices();
+      host.querySelector('[data-preview]').innerHTML=math(expression(0,l)+'\\mathrel{\\overset{?}{=}}'+expression(1,r));
+    }
+    selects.forEach(s=>s.onchange=preview);
+    host.querySelector('[data-test]').onclick=()=>{
+      const [l,r]=choices();
+      if(l.undefined||r.undefined){status.textContent='除数不能为 0。除以 0 没有意义，两边都这样做也不成立。';return;}
+      if(!l.op&&!r.op){status.textContent='先给左边和右边各选一个操作。';return;}
+      if(l!==r && !(l.factor&&l.factor===r.factor)){
+        status.textContent='检查两边的操作。这样不能用这条性质保证所得结果仍是等式。';return;
+      }
+      const result=l.result[0]+'='+r.result[1];
+      let explanation='两边都'+l.label+'，所得结果仍是等式。';
+      if(l!==r)explanation='除以 2 和乘以它的倒数是同一种变形，所得结果仍是等式。';
+      if(l.zeroProduct)explanation='同乘 0，所得等式成立。但任意数都满足新等式，从中已无法确定原方程的解。';
+      status.innerHTML='<p>'+explanation+'</p>'+box(result);
+    };
+    host.querySelector('[data-practice]').onclick=()=>openPractice(p.practice);
+    preview();
+  }
+
   function chapters(originalRules) {
     return [
       {title:'第2章 · 有理数', rules:originalRules.filter(r=>!r.id.startsWith('alg_'))},
       {title:'第3章 · 代数式', rules:originalRules.filter(r=>r.id.startsWith('alg_'))},
-      {title:'第4章 · 一元一次方程', rules}
+      {title:'第4章 · 一元一次方程', rules:[...properties,...rules]}
     ];
   }
 
   // These distractors illustrate individual errors for three identified bank examples.
   const examples = [
-    {index:0, errors:{
-      clear:['5-(x+1)=5x','左边的常数也要乘 5。'],
-      expand:['25-x+1=5x','括号前的负号也作用于常数项。'],
-      move:['-x+5x=-25+1','右边的项移到左边时，连同符号一起改变。'],
-      combine:['-4x=-24','左边两项的系数都是负数。'],
-      unit:['x=-4','两边同除以负数，注意商的符号。']
+    {index:2, multiplier:6, move:'2-2x', divisor:2,
+      expansion:'2(2x-1)=4x-2', combined:'(4-2)x=2x',
+      check:[['\\frac{2(-3/2)-1}{3}','-\\frac43'],['\\frac{2(-3/2)+1}{6}-1','-\\frac13-1','-\\frac43']],
+      errors:{
+      clear:['2(2x-1)=2x+1-1','右边单独的常数也要乘 6。'],
+      expand:['4x-1=2x+1-6','括号里的第二项也要乘 2。'],
+      move:['4x+2x=1-6+2','右边的正未知数项移到左边需变号。'],
+      combine:['6x=-3','左边两项的系数是 4 和负 2。'],
+      unit:['x=\\frac{3}{2}','负数除以正数，商为负。']
     }},
-    {index:3, errors:{
+    {index:3, multiplier:6, move:'-3+6+6x', divisor:9,
+      expansion:'2(2-3x)=4-6x', combined:'(3+6)x=9x',
+      check:[['\\frac{\\frac79+1}{2}-1','\\frac89-1','-\\frac19'],['\\frac{2-3\\cdot\\frac79}{3}','\\frac{-1/3}{3}','-\\frac19']], errors:{
       clear:['3(x+1)-1=2(2-3x)','等号左边单独的常数也要乘 6。'],
       expand:['3x+1-6=-6x+4','左边括号里的第二项也要乘 3。'],
       move:['3x-6x=4-3+6','右边带负号的未知数项移到左边后要变号。'],
       combine:['9x=1','右边的常数要连同各自的符号一起计算。'],
       unit:['x=\\frac{9}{7}','用右边的常数除以未知数的系数，注意分子和分母的位置。']
     }},
-    {index:4, alternate:'\\frac{10x-3}{4}=\\frac{10x+1}{5}+2', errors:{
+    {index:0, multiplier:5, move:'-25+1-5x', divisor:-6,
+      expansion:'-(x+1)=-x-1', combined:'(-1-5)x=-6x',
+      check:[['5-\\frac{4+1}{5}','4'],['4']], errors:{
+      clear:['5-(x+1)=5x','左边的常数也要乘 5。'],
+      expand:['25-x+1=5x','括号前的负号也作用于常数项。'],
+      move:['-x+5x=-25+1','右边的项移到左边时，连同符号一起改变。'],
+      combine:['-4x=-24','左边两项的系数都是负数。'],
+      unit:['x=-4','两边同除以负数，注意商的符号。']
+    }},
+    {index:4, multiplier:20, move:'15-40x', divisor:10,
+      expansion:'5(10x-3)=50x-15', combined:'(50-40)x=10x',
+      check:[['\\frac{5.9-0.3}{0.4}','14'],['\\frac{5.9+0.1}{0.5}+2','12+2','14']], alternate:'\\frac{10x-3}{4}=\\frac{10x+1}{5}+2', errors:{
       clear:['5(10x-3)=4(10x+1)+2','分子、分母同乘时单独的常数不变。整条方程同乘时，单独的常数也要乘。'],
       expand:['50x-3=40x+4+40','左边括号里的第二项也要乘 5。'],
       move:['50x-40x=4+40-15','左边的负常数移到右边要变号。'],
@@ -51,47 +142,143 @@
     }
     return items;
   }
-  function mount(host, code, openPractice) {
-    const engine=root.MathIsleEquationEngine;
-    const topic=engine.topics.find(item=>item.code===code);
+  const reasons={
+    clear:'等式的基本性质 2', expand:'乘法分配律', move:'等式的基本性质 1',
+    combine:'合并同类项法则', unit:'等式的基本性质 2'
+  };
+  const alternatives={
+    clear:'乘法分配律', expand:'等式的基本性质 2', move:'合并同类项法则',
+    combine:'等式的基本性质 1', unit:'等式的基本性质 1'
+  };
+  function action(example,step){
+    const [left,right]=step.tex.split('=');
+    switch(step.focus){
+      case 'clear':{
+        const n=example.multiplier;
+        const parts=example.alternate?example.alternate.split('='):[left,right];
+        return {words:example.alternate?'先把各分数的小数分母化成整数，再给两边每一项同乘':'两边每一项都乘',value:String(n),
+          formula:n+'\\left('+parts[0]+'\\right)='+n+'\\left('+parts[1]+'\\right)'};
+      }
+      case 'expand':return {words:'括号外的因数乘括号内每一项，连同符号一起乘。',formula:example.expansion};
+      case 'move':{
+        const v=example.move;
+        return {words:'两边同时加上',value:v,formula:left+'+\\left('+v+'\\right)='+right+'+\\left('+v+'\\right)'};
+      }
+      case 'combine':return {words:'等号两边分别合并。系数相加，字母部分不变。',formula:example.combined};
+      case 'unit':{
+        const v=String(example.divisor);
+        return {words:'两边同时除以',value:v,formula:'\\frac{'+left+'}{'+v+'}=\\frac{'+right+'}{'+v+'}'};
+      }
+    }
+  }
+  function annotatedBoard(q,completed,example){
+    function row(tex){
+      const [left,right]=tex.split('=');
+      return '<tr><td>'+math(left)+'</td><td>'+math('=')+'</td><td>'+math(right)+'</td></tr>';
+    }
+    const lines=completed.map(step=>{
+      const op=action(example,step);
+      return '<tr><td colspan="3" class="eq-annotation">'+step.label+' · '+reasons[step.focus]+'<br>'+op.words+
+        (op.value?' '+math(op.value):'')+'</td></tr>'+row(step.target);
+    }).join('');
+    return '<div class="eq-board-scroll"><table class="eq-board" aria-label="逐行解方程"><tbody>'+row(q.tex)+lines+'</tbody></table></div>';
+  }
+  function options(values,attr,formula=false){
+    return values.map((value,i)=>'<button type="button" '+attr+'="'+i+'">'+(formula?math(value):value)+'</button>').join('');
+  }
+  function mark(button,ok){button.dataset.result=ok?'correct':'wrong';}
+  function mount(host,code,openPractice){
+    const property=properties.find(p=>p.id===code);
+    if(property){mountProperty(host,property,openPractice);return;}
+    const engine=root.MathIsleEquationEngine,topic=engine.topics.find(item=>item.code===code);
     const questions=engine.getSet('D6',1);
-    const math=tex=>root.katex.renderToString(tex,{trust:false,output:'htmlAndMathml'});
-    let sample=0, position=0;
-    function draw() {
-      const example=examples[sample], q=questions[example.index];
-      const stages=code==='D6'?q.stages:q.stages.filter(s=>s.focus===topic.id);
-      const step=stages[position], rule=rules.find(r=>r.title===step.label);
-      const [error,hint]=example.errors[step.focus];
-      const alternate=step.focus==='clear' && example.alternate;
-      const choices=shuffle([step.target,error,...(alternate?[alternate]:[])]);
-      host.innerHTML='<div class="eq-lab-head"><span>示例 '+(sample+1)+' / '+examples.length+'</span><button type="button" data-example>换一道</button></div>'+
-        '<div class="eq-lab-formula">'+math(step.tex)+'</div>'+
-        '<h4>'+(stages.length>1?'第 '+(position+1)+' / '+stages.length+' 步 · ':'')+step.label+'</h4>'+
-        '<p>'+(alternate?'选择一种可行的变形。可以先把小数分母化为整数。':'哪一行完成了这一步？')+'</p>'+
-        '<div class="eq-lab-choices">'+choices.map((v,i)=>'<button type="button" data-choice="'+i+'">'+math(v)+'</button>').join('')+'</div>'+
-        '<div class="eq-lab-feedback" role="status"></div><div class="eq-lab-actions">'+
-        '<button type="button" data-next hidden>下一步</button><button type="button" data-practice>去练 '+code+' '+topic.name+'</button></div>';
-      const status=host.querySelector('[role=status]'), next=host.querySelector('[data-next]');
-      host.querySelectorAll('[data-choice]').forEach(button=>{
-        button.onclick=()=>{
-          const chosen=choices[Number(button.dataset.choice)];
-          const correct=engine.checkStep(step,...sides(chosen)).ok;
-          button.dataset.result=correct?'correct':'wrong';
-          if(!correct){status.textContent=hint+' 再选一次。';return;}
-          host.querySelectorAll('[data-choice]').forEach(b=>{b.disabled=true;});
-          status.textContent='正确。'+rule.short;
-          if(alternate) {
-            status.textContent=chosen===alternate?'正确。先将分子和分母同时扩大 10 倍，再把等式两边同乘 20，可得到':'正确。也可以先改写两个分数，得到';
-            status.insertAdjacentHTML('beforeend','<div class="eq-lab-formula">'+math(chosen===alternate?step.target:alternate)+'</div>');
-          }
-          next.hidden=false;
-          next.textContent=position+1<stages.length?'下一步':'再试一例';
-        };
-      });
-      function changeExample(){sample=(sample+1)%examples.length;position=0;draw();}
-      host.querySelector('[data-example]').onclick=changeExample;
-      next.onclick=()=>{if(position+1===stages.length)return changeExample();position++;draw();};
+    let sample=0,position=0;
+    const chooseExample=(i)=>{sample=i;position=0;draw();};
+    function header(){
+      return '<div class="eq-lab-head"><label>示例 <select data-example aria-label="选择示例">'+
+        ['手写例（3）','手写例（4）','含负号的括号','小数分母'].map((name,i)=>'<option value="'+i+'"'+(i===sample?' selected':'')+'>'+name+'</option>').join('')+
+        '</select></label></div>';
+    }
+    function bindHeader(){
+      host.querySelector('[data-example]').onchange=e=>chooseExample(Number(e.target.value));
       host.querySelector('[data-practice]').onclick=()=>openPractice(code);
+    }
+    const practice='<button type="button" data-practice>去练 '+code+' '+topic.name+'</button>';
+    function verify(q,example){
+      const answer=q.stages[q.stages.length-1].target;
+      host.innerHTML=header()+'<h4>检验方程的解</h4>'+box(q.tex)+'<p>算得 '+math(answer)+'，怎样检验？</p>'+
+        '<div class="eq-lab-choices">'+options(['代入原方程，分别计算左边和右边。','代入最后一行，核对它和刚算出的解。'],'data-verify')+'</div>'+
+        '<div class="eq-lab-feedback" role="status"></div><details class="eq-notes"><summary>查看完整板书</summary>'+
+        annotatedBoard(q,q.stages,example)+'</details><div class="eq-lab-actions"><button type="button" data-replay>重做本例</button>'+practice+'</div>';
+      bindHeader();
+      host.querySelector('[data-replay]').onclick=()=>chooseExample(sample);
+      host.querySelectorAll('[data-verify]').forEach(b=>b.onclick=()=>{
+        const ok=b.dataset.verify==='0',status=host.querySelector('[role=status]');mark(b,ok);
+        if(!ok){status.textContent='最后一行来自推导。回到原方程，分别计算左右两边，才能检查中间的变形。';return;}
+        const value=example.check[0].at(-1);
+        status.innerHTML='<p>把 '+math(answer)+' 代入原方程。</p>'+example.check.map((line,i)=>'<div class="eq-symbols"><b>'+(i?'右边':'左边')+'</b> '+math('='+line.join('='))+'</div>').join('')+
+          '<p>两边都等于 '+math(value)+'，所以 '+math(answer)+' 是原方程的解。</p>';
+        host.querySelectorAll('[data-verify]').forEach(el=>el.disabled=true);
+      });
+    }
+    function draw(){
+      const example=examples[sample],q=questions[example.index];
+      const stages=code==='D6'?q.stages:q.stages.filter(s=>s.focus===topic.id);
+      if(position===stages.length){verify(q,example);return;}
+      const step=stages[position],op=action(example,step),reason=reasons[step.focus];
+      const [error,hint]=example.errors[step.focus];
+      const alt=step.focus==='clear'&&example.alternate;
+      const choices=shuffle([step.target,error,...(alt?[alt]:[])]);
+      const basis=shuffle([reason,alternatives[step.focus]]);
+      const law=step.focus==='move'?property1:['clear','unit'].includes(step.focus)?property2:null;
+      const otherHint=step.focus==='clear'?'等号右边移来的项忘记变号。':
+        step.focus==='expand'?'未知数的系数和常数颠倒了位置。':
+        step.focus==='move'?'同一边的两项合并时，指数相加了。':'去分母时漏乘了原来的常数项。';
+      const pitfalls=shuffle([hint,otherHint]);
+      host.innerHTML=header()+box(step.tex)+'<h4>'+(stages.length>1?'第 '+(position+1)+' / '+stages.length+' 步 · ':'')+step.label+'</h4>'+
+        '<p>这一步的依据是什么？</p><div class="eq-lab-choices eq-compact">'+options(basis,'data-reason')+'</div>'+
+        '<p class="eq-lab-feedback" data-reason-feedback role="status"></p>'+
+        '<section data-transform hidden><p class="eq-annotation">'+op.words+(op.value?' '+math(op.value):'')+'</p><div class="eq-symbols">'+math(op.formula)+'</div>'+
+        (law?'<details class="eq-notes"><summary>查看'+law.title+'</summary>'+propertyText(law)+'</details>':'')+
+        '<p>'+(alt?'下面哪些变形可行？任选一种。':'按这个操作，下一行怎么写？')+'</p><div class="eq-lab-choices">'+options(choices,'data-choice',true)+'</div>'+
+        '<div class="eq-lab-feedback" data-answer-feedback role="status"></div>'+
+        '<details class="eq-notes" data-pitfall><summary>辨一处错</summary>'+box(error)+'<p>这行错在哪里？</p><div class="eq-lab-choices">'+options(pitfalls,'data-cause')+'</div>'+
+        '<p class="eq-lab-feedback" data-cause-feedback role="status"></p></details></section>'+
+        (code==='D6'&&position?'<details class="eq-notes"><summary>回看已完成的板书</summary>'+annotatedBoard(q,stages.slice(0,position),example)+'</details>':'')+
+        '<div class="eq-lab-actions"><button type="button" data-next hidden></button>'+practice+'</div>';
+      bindHeader();
+      const get=s=>host.querySelector(s),all=s=>[...host.querySelectorAll(s)];
+      all('[data-reason]').forEach(b=>b.onclick=()=>{
+        const ok=basis[Number(b.dataset.reason)]===reason;mark(b,ok);
+        get('[data-reason-feedback]').textContent=ok?'依据正确。':({
+          clear:'观察整个等式的两边分别乘了什么。',expand:'观察括号外的因数怎样作用于各项。',
+          move:'想一想，怎样在等式两边同时加减同一个整式？',combine:'这里只在等号的同一边化简。',
+          unit:'想一想，两边同时除以哪个数能得到未知数本身？'
+        })[step.focus];
+        if(ok){all('[data-reason]').forEach(el=>el.disabled=true);get('[data-transform]').hidden=false;}
+      });
+      all('[data-cause]').forEach(b=>b.onclick=()=>{
+        const ok=pitfalls[Number(b.dataset.cause)]===hint;mark(b,ok);
+        get('[data-cause-feedback]').textContent=ok?'找到了。'+hint:'再对照原式与本步操作，找出最先改变的那一项。';
+        if(ok)all('[data-cause]').forEach(el=>el.disabled=true);
+      });
+      all('[data-choice]').forEach(b=>b.onclick=()=>{
+        const chosen=choices[Number(b.dataset.choice)],ok=engine.checkStep(step,...sides(chosen)).ok;
+        mark(b,ok);const status=get('[data-answer-feedback]');
+        if(!ok){status.textContent=hint+' 再选一次。';return;}
+        all('[data-choice]').forEach(el=>el.disabled=true);
+        status.textContent='这一步正确。';
+        if(alt){
+          status.textContent=chosen===alt?'正确。分母化为整数后，两边再同乘 20，得到':'正确。也可以先把两个分数改写成';
+          status.insertAdjacentHTML('beforeend',box(chosen===alt?step.target:alt));
+        }
+        const next=get('[data-next]');next.hidden=false;
+        next.textContent=position+1<stages.length?'下一步':code==='D6'||code==='D5'?'代回原方程检验':'再试一例';
+      });
+      get('[data-next]').onclick=()=>{
+        if(position+1===stages.length&&code!=='D6'&&code!=='D5'){chooseExample((sample+1)%examples.length);return;}
+        position++;draw();
+      };
     }
     draw();
   }

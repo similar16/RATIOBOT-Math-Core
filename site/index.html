@@ -2385,7 +2385,7 @@ setTimeout(()=>{try{renderHonorGrowth();updateRingsProfileHint();}catch(e){}},50
     });
     $('#ruleIcon').textContent=r.icon||r.id; $('#ruleTitle').textContent=r.title;
     $('#mascotRuleTitle').textContent=r.title; $('#mascotRuleShort').textContent=r.short; $('#mascotRuleSteps').innerHTML=r.steps.map(x=>`<li>${x}</li>`).join('');
-    const cards=r.id.startsWith('D')?['左边','右边','等式']:r.id.startsWith('alg_')?['系数','字母','代数式']:['符号','绝对值','有理数'];
+    const cards=(r.id.startsWith('D')||r.id.startsWith('property'))?['左边','右边','等式']:r.id.startsWith('alg_')?['系数','字母','代数式']:['符号','绝对值','有理数'];
     ['#robotRedText','#robotBlueText','#robotCenterText'].forEach((id,i)=>$(id).textContent=cards[i]);
     $('#labRobot svg').setAttribute('aria-label','数牌小方 · '+cards.join('、'));
     if(r.id==='add') initAddDemo();
@@ -2397,7 +2397,7 @@ setTimeout(()=>{try{renderHonorGrowth();updateRingsProfileHint();}catch(e){}},50
     else if(r.id==='power') initPowerDemo();
     else if(r.id==='super') initSuperDemo();
     else if(r.id.startsWith('alg_')) window.AlgebraUI?.renderRule(r.id);
-    else if(r.id.startsWith('D')) renderEquationRule(r.id);
+    else if(r.id.startsWith('D')||r.id.startsWith('property')) renderEquationRule(r.id);
     $('#labRobot').animate([{transform:'translateY(0)'},{transform:'translateY(-7px)'},{transform:'translateY(0)'}],{duration:500});
   }
 

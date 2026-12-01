@@ -20,3 +20,22 @@
 .eq-lab-actions{justify-content:flex-start}
 .eq-lab-actions [data-next]{background:var(--yellow);font-weight:700}
 .eq-lab-actions [hidden]{display:none}
+.eq-source{font-size:.875rem;color:var(--muted);margin:0 0 .4rem}
+.eq-law-text{font-size:1.08rem;line-height:1.75;font-weight:650}
+.eq-symbols{padding:.4rem 0;max-width:100%;overflow-x:auto}
+.eq-manip{margin:1rem 0;padding:1rem;border:var(--lab-border);border-radius:.65rem}
+.eq-manip h4,.eq-lab-head+h4{margin:.2rem 0;font-size:1.05rem}
+.eq-operands{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+.eq-operands label{display:grid;gap:.3rem;font-weight:650}
+.eq-operands select,.eq-lab-head select{font:inherit;color:inherit;max-width:100%;min-height:44px;background:var(--lab-paper);border:var(--lab-border);border-radius:.5rem;padding:.35rem .5rem}
+.eq-notes{margin:.75rem 0}
+.eq-notes summary{font-weight:650;cursor:pointer;padding:.4rem 0}
+.eq-annotation{color:#95402f;line-height:1.6}
+.eq-board-scroll{overflow-x:auto}
+.eq-board{border-collapse:collapse;width:auto;margin:.4rem auto}
+.eq-board td{padding:.2rem .3rem;border:0;background:none}
+.eq-board td:first-child{text-align:right}
+.eq-board td:last-child{text-align:left}
+.eq-board td.eq-annotation{text-align:left;font-size:.9rem;padding:.5rem .3rem}
+.eq-compact{grid-template-columns:repeat(auto-fit,minmax(min(9rem,100%),1fr))}
+[data-transform][hidden]{display:none}
