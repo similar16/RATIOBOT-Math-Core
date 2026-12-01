@@ -2956,7 +2956,7 @@ window.addEventListener('message',ev=>{const d=ev.data;if(!d||d.type!=='ratiobot
       const p=cloudStudentReady()&&currentProfile();
       if(!p)return '';
       const A=window.RatioAutumnBreak;
-      const weekCredit=/^D[1-6]$/.test(result.code)&&result.flags?.length===5 ? window.equationWeekTask?.record('equations')||'' : '';
+      const weekCredit=/^D[1-6]$/.test(result.code)&&result.flags?.length===5 ? window.equationWeekTask?.record('equations',result.code+'-'+result.number)||'' : '';
       if(!Object.hasOwn(A.limits,result.code)||!A.active(result.at))return weekCredit;
       const before=autumnBreakState(p);
       const {state:event,counted}=A.record(before,result);
@@ -3035,7 +3035,7 @@ window.addEventListener('message',ev=>{const d=ev.data;if(!d||d.type!=='ratiobot
       p.economy.modules.wordProblems=result.state;
       if(result.record){
         const r=result.record;
-        if(r.answersChecked&&r.passed?.[6]&&['independent','assisted'].includes(r.status)&&!selected.relationshipOnly)window.equationWeekTask?.record('model');
+        if(r.answersChecked&&r.passed?.[6]&&['independent','assisted'].includes(r.status)&&!selected.relationshipOnly)window.equationWeekTask?.record('model',verified.id);
         p.games=(p.games||0)+1;p.questions=(p.questions||0)+1;
         // Only a short summary enters general/public training history; written work stays in the private module snapshot.
         p.history.unshift({runId:r.runId,at:r.at,game:'wordProblems',stage:'应用题分析·'+verified.title,numberType:'数量关系与建模',difficulty:'过程分析',accuracy:r.accuracy,first:r.first,questions:r.total,bestCombo:0,avgTime:null,xp:0,rGain:0,level:levelInfo(p.xp).level,analysisStatus:r.status});

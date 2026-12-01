@@ -61,11 +61,11 @@ async function play(mode) {
     }
     w.eval(text);
   }
-  const keys = () => Object.keys(w.localStorage).filter(key => key.startsWith(prefix+'A:day')&&key.includes('_error'));
+  const keys = () => Object.keys(w.localStorage).filter(key => key.startsWith(prefix+'A:day')&&key.includes('_game-'));
   if (mode==='solo') {
     assert.equal(await w.testPick(false),''); assert.equal(keys().length,0);
     for (let i=1;i<=3;i++) {assert.equal(await w.testPick(true),''); assert.equal(keys().length,Math.min(i,2));}
-    assert.match(w.document.querySelector('#notice').textContent,/2 类错误/);
+    assert.match(w.document.querySelector('#notice').textContent,/2\/2 题/);
   } else {
     await w.testPick(true);
     assert.equal(keys().length,0);
@@ -78,33 +78,40 @@ async function play(mode) {
     const first=hub(), {start,end}=first.w.EquationWeek;
     await tick();
     assert.equal(first.el('[data-eqw=d]').disabled,true);
-    assert.equal(first.api.record('equations'),'');
+    assert.equal(first.api.record('equations','D1-1'),'');
     now=start; first.api.refresh();
     first.el('select').value='D1';first.el('[data-eqw=d]').click();first.el('[data-eqw="i"]').click();
     assert.deepEqual(first.nav,[['specialPractice','D1'],['wordProblems',undefined]]);
-    assert.match(first.api.record('equations'),/已完成/);
-    assert.equal(first.api.record('equations'),'');
-    assert.equal(first.el('[data-eqw=claim]').disabled,true);
-
+    const {api}=first;
     const day=86400000;
-    const markGame=async()=>{for(const [k,v] of await play('solo')) first.w.localStorage.setItem(k,v);first.api.refresh();};
-    await markGame(); await play('pk');
-    assert.match(first.el('[data-eqw=g]').textContent,/2\/2/);
-    first.offline(true);first.api.record('model');await tick();
-    assert.equal(first.el('[data-eqw=claim]').disabled,true);
-    assert.equal(remote.A[prefix+'day0_model'],undefined);
+    const doSet=id=>api.record('equations',id), doModel=id=>api.record('model',id);
+    const markGame=async()=>{for(const [k,v] of await play('solo'))first.w.localStorage.setItem(k,v);first.api.refresh();};
+    assert.equal(doSet('D1-0'),'');assert.equal(doSet('D7-1'),'');
+    assert.match(doSet('D1-1'),/1\/2 套/);assert.equal(doSet('D1-1'),'');
+    assert.match(first.el('[data-eqw=d]').textContent,/1\/2 套/);
+    assert.match(doSet('D1-2'),/2\/2 套/);assert.equal(doSet('D2-1'),'');
+    await markGame();await play('pk');
+    assert.match(first.el('[data-eqw=g]').textContent,/2\/2 题/);
+    first.offline(true);
+    assert.match(doModel('TB-I20'),/1\/2 题/);assert.equal(doModel('TB-I20'),'');
+    assert.match(doModel('G10-05'),/2\/2 题/);await tick();
+    assert.equal(first.el('[data-eqw=claim]').disabled,true,'one complete day cannot earn the reward');
+    assert.equal(remote.A[prefix+'day0_model-TB-I20'],undefined);
     first.offline(false);first.w.dispatchEvent(new first.w.Event('online'));await tick();
-    assert.equal(remote.A[prefix+'day0_model'],now);
-    now=start+day-1;
-    assert.equal(first.api.record('equations'),'');
-    now=start+day;
-    first.api.record('equations');first.api.record('model');await markGame();await tick();
-    assert.match(first.el('.eqw-top').textContent,/2 \/ 4 天/);
-    assert.equal(first.el('[data-eqw=claim]').disabled,true,'two dense days cannot stand in for four days');
-    assert.doesNotMatch(first.el('.eqw-top').parentNode.textContent,/刻度尺|线段 AB/);
-    now=start+day*3;first.api.record('equations');
-    now=start+day*5;first.api.record('model');await tick();
-    assert.equal(first.el('[data-eqw=claim]').disabled,false);
+    assert.equal(remote.A[prefix+'day0_model-TB-I20'],now);
+    now=start+day-1;assert.equal(doSet('D6-50'),'');
+    now=start+2*day;
+    assert.match(doSet('D1-1'),/1\/2 套/);assert.match(doSet('D6-50'),/2\/2 套/);
+    await markGame();await tick();assert.match(doModel('TB-I20'),/1\/2 题/);await tick();
+    assert.match(first.el('.eqw-top').textContent,/2 \/ 3 项/);
+    assert.equal(first.el('[data-eqw=claim]').disabled,true,'one application on the second date is insufficient');
+    const secondDevice=hub();await tick();
+    assert.match(secondDevice.el('[data-eqw="i"]').textContent,/1\/2 题/);
+    assert.equal(secondDevice.api.record('model','TB-I20'),'');
+    assert.match(secondDevice.api.record('model','G10-05'),/2\/2 题/);await tick();
+    first.w.dispatchEvent(new first.w.Event('online'));await tick();
+    assert.equal(first.el('[data-eqw=claim]').disabled,false,'all three can finish on the same two nonconsecutive dates');
+    assert.doesNotMatch(first.el('.eqw-top').parentNode.textContent,/刻度尺|线段 AB|至少 4 天/);
     assert.match(first.el('[data-eqw=claim]').textContent,/神秘基础道具/);
     const next=hub();await tick();
     assert.equal(next.el('[data-eqw=claim]').disabled,false);
@@ -126,10 +133,17 @@ async function play(mode) {
     assert.equal(archive.hidden,false);
     assert.match(archive.textContent,/未达成/);
     assert.deepEqual(remote.B,{display_name:'B'});
-    const legacy=first.w.EquationWeek.progress({equations:start,error1:start,error2:start,model:start+day});
-    assert.equal(legacy.count,2);assert.equal(legacy.games,1);
-    const missingGame=first.w.EquationWeek.progress({day0_equations:start,day1_equations:start+day,day2_model:start+2*day,day3_model:start+3*day});
-    assert.equal(missingGame.count,4);assert.equal(missingGame.eligible,false);
-    console.log('PASS four Shanghai practice dates, daily limits, game picks, mystery reward, archived claims and account isolation');
+    const stats=first.w.EquationWeek.progress;
+    const legacy=stats({equations:start,error1:start,error2:start,model:start+day});
+    assert.equal(legacy.perDay[0].equations,1);assert.equal(legacy.games,1);
+    const spread={};
+    for(let i=0;i<6;i++){
+      const marks=[['equations-D2-1','equations-D2-2'],['game-1-0-L','game-1-1-L'],['model-TB-I20','model-G10-05']][i%3];
+      for(const key of marks)spread['day'+i+'_'+key]=start+i*day;
+    }
+    assert.equal(stats(spread).eligible,true,'different categories may use different pairs of dates, and two errors can have the same cause');
+    delete spread['day3_equations-D2-1'];
+    assert.equal(stats(spread).eligible,false);
+    console.log('PASS two sets or problems per Shanghai date on two dates per activity, exercise identities, cross-device counts and archived claim');
   } finally {for(const dom of rooms)dom.window.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
