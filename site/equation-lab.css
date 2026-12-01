@@ -39,3 +39,10 @@
 .eq-board td.eq-annotation{text-align:left;font-size:.9rem;padding:.5rem .3rem}
 .eq-compact{grid-template-columns:repeat(auto-fit,minmax(min(9rem,100%),1fr))}
 [data-transform][hidden]{display:none}
+.eq-lcm h5{margin:0;font-size:1rem}
+.eq-lcm-form,.eq-lcm-form label{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+.eq-lcm-form input,.eq-lcm-form button{font:inherit;color:inherit;min-height:44px;padding:.35rem .7rem;background:var(--lab-paper);border:var(--lab-border);border-radius:.5rem}
+.eq-lcm-form input{width:6rem}
+.eq-lcm-form input[aria-invalid=true]{border-color:#a04036}
+.eq-lcm-form button{cursor:pointer}
+[data-basis][hidden]{display:none}

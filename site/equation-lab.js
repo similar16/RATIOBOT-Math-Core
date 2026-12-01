@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
   const rules = [
-    {id:'D1', title:'去分母', short:'等式两边同乘一个非零数。', steps:['找出各分母的公倍数。','两边每一项都乘，包括原来没有分母的项。']},
+    {id:'D1', title:'去分母', short:'等式两边同乘一个非零数。', steps:['先求各分母的最小公倍数。','两边每一项都乘，包括原来没有分母的项。']},
     {id:'D2', title:'去括号', short:'把括号外的因数分配给括号内的每一项。', steps:['连同符号读出括号前的因数。','逐项相乘，写出每一项的新符号。']},
     {id:'D3', title:'移项', short:'两边同时加上或减去同一个式子，可以把一项移到另一边。', steps:['把含未知数的项移到一边，常数项移到另一边。','移过等号的项变号，留在原边的项保留原符号。']},
     {id:'D4', title:'合并同类项', short:'分别化简等号两边。', steps:['在同一边找同类项，连同符号读出系数。','系数相加，字母和相应的指数不变。']},
@@ -94,7 +94,7 @@
 
   // These distractors illustrate individual errors for three identified bank examples.
   const examples = [
-    {index:2, multiplier:6, move:'2-2x', divisor:2,
+    {index:2, move:'2-2x', divisor:2,
       expansion:'2(2x-1)=4x-2', combined:'(4-2)x=2x',
       check:[['\\frac{2(-3/2)-1}{3}','-\\frac43'],['\\frac{2(-3/2)+1}{6}-1','-\\frac13-1','-\\frac43']],
       errors:{
@@ -104,7 +104,7 @@
       combine:['6x=-3','左边两项的系数是 4 和负 2。'],
       unit:['x=\\frac{3}{2}','负数除以正数，商为负。']
     }},
-    {index:3, multiplier:6, move:'-3+6+6x', divisor:9,
+    {index:3, move:'-3+6+6x', divisor:9,
       expansion:'2(2-3x)=4-6x', combined:'(3+6)x=9x',
       check:[['\\frac{\\frac79+1}{2}-1','\\frac89-1','-\\frac19'],['\\frac{2-3\\cdot\\frac79}{3}','\\frac{-1/3}{3}','-\\frac19']], errors:{
       clear:['3(x+1)-1=2(2-3x)','等号左边单独的常数也要乘 6。'],
@@ -113,7 +113,7 @@
       combine:['9x=1','右边的常数要连同各自的符号一起计算。'],
       unit:['x=\\frac{9}{7}','用右边的常数除以未知数的系数，注意分子和分母的位置。']
     }},
-    {index:0, multiplier:5, move:'-25+1-5x', divisor:-6,
+    {index:0, move:'-25+1-5x', divisor:-6,
       expansion:'-(x+1)=-x-1', combined:'(-1-5)x=-6x',
       check:[['5-\\frac{4+1}{5}','4'],['4']], errors:{
       clear:['5-(x+1)=5x','左边的常数也要乘 5。'],
@@ -122,7 +122,7 @@
       combine:['-4x=-24','左边两项的系数都是负数。'],
       unit:['x=-4','两边同除以负数，注意商的符号。']
     }},
-    {index:4, multiplier:20, move:'15-40x', divisor:10,
+    {index:4, move:'15-40x', divisor:10,
       expansion:'5(10x-3)=50x-15', combined:'(50-40)x=10x',
       check:[['\\frac{5.9-0.3}{0.4}','14'],['\\frac{5.9+0.1}{0.5}+2','12+2','14']], alternate:'\\frac{10x-3}{4}=\\frac{10x+1}{5}+2', errors:{
       clear:['5(10x-3)=4(10x+1)+2','分子、分母同乘时单独的常数不变。整条方程同乘时，单独的常数也要乘。'],
@@ -150,11 +150,11 @@
     clear:'乘法分配律', expand:'等式的基本性质 2', move:'合并同类项法则',
     combine:'等式的基本性质 1', unit:'等式的基本性质 1'
   };
-  function action(example,step){
+  function action(example,step,q){
     const [left,right]=step.tex.split('=');
     switch(step.focus){
       case 'clear':{
-        const n=example.multiplier;
+        const n=q.multiplier.n;
         const parts=example.alternate?example.alternate.split('='):[left,right];
         return {words:example.alternate?'先把各分数的小数分母化成整数，再给两边每一项同乘':'两边每一项都乘',value:String(n),
           formula:n+'\\left('+parts[0]+'\\right)='+n+'\\left('+parts[1]+'\\right)'};
@@ -171,14 +171,61 @@
       }
     }
   }
+  function lcmNotation(q){
+    return q.denominators.length===1 ? String(q.multiplier.n) : '\\left['+q.denominators.join(',')+'\\right]='+q.multiplier.n;
+  }
+  function mountLcm(host,q,example,onCorrect){
+    const denominators=q.denominators, least=q.multiplier.n;
+    const denominatorList=denominators.map(d=>math(String(d))).join('、');
+    host.innerHTML='<h5>求分母的最小公倍数</h5>'+
+      (example.alternate?'<p>先把每个分数的分子、分母同时乘 10，把小数分母化成整数。</p>'+box(example.alternate):'')+
+      '<p>分母有 '+denominatorList+'。</p><form class="eq-lcm-form"><label>最小公倍数 <input type="text" inputmode="numeric" maxlength="16" autocomplete="off"></label>'+
+      '<button type="submit">核对</button></form><details class="eq-notes"><summary>帮我列倍数</summary>'+
+      '<div data-multiples></div><div class="eq-lab-actions"><button type="button" data-more>再列一轮</button></div></details>'+
+      '<div class="eq-lab-feedback" role="status"></div>';
+    const form=host.querySelector('form'), input=form.querySelector('input'), status=host.querySelector('[role=status]');
+    const more=host.querySelector('[data-more]');
+    let round=1n;
+    function listMultiples(){
+      const rows=denominators.map(d=>{
+        const values=[];
+        for(let k=1n;k<=round && k*d<=least;k++)values.push(k*d);
+        return '<div class="eq-symbols">'+math(String(d))+' 的倍数：'+math(values.join(',\\;'))+'</div>';
+      });
+      host.querySelector('[data-multiples]').innerHTML=rows.join('');
+      more.hidden=denominators.every(d=>round*d>=least);
+    }
+    listMultiples();
+    more.onclick=()=>{round++;listMultiples();};
+    input.oninput=()=>{input.removeAttribute('aria-invalid');status.replaceChildren();};
+    form.onsubmit=event=>{
+      event.preventDefault();
+      const raw=input.value.normalize('NFKC').trim();
+      const value=/^\d{1,16}$/.test(raw)?BigInt(raw):0n;
+      if(value!==least){
+        input.setAttribute('aria-invalid','true');
+        const missed=denominators.filter(d=>value%d!==0n);
+        if(value<=0n)status.textContent='请输入一个正整数。';
+        else if(missed.length)status.innerHTML=math(String(value))+' 不能被 '+missed.map(d=>math(String(d))).join('、')+' 整除，再试一次。';
+        else status.textContent='这是公倍数。再找一找，有没有更小的正公倍数？';
+        return;
+      }
+      input.removeAttribute('aria-invalid'); input.readOnly=true; form.querySelector('button').disabled=true;
+      const divisions=denominators.map(d=>least+'\\div '+d+'='+least/d);
+      status.innerHTML='<p>正确。'+(denominators.length===1?'这个分母的最小正倍数是 ':'')+math(lcmNotation(q))+'。'+
+        '</p><div class="eq-symbols">'+math(divisions.join('\\qquad '))+'</div>';
+      onCorrect();
+    };
+  }
   function annotatedBoard(q,completed,example){
     function row(tex){
       const [left,right]=tex.split('=');
       return '<tr><td>'+math(left)+'</td><td>'+math('=')+'</td><td>'+math(right)+'</td></tr>';
     }
     const lines=completed.map(step=>{
-      const op=action(example,step);
-      return '<tr><td colspan="3" class="eq-annotation">'+step.label+' · '+reasons[step.focus]+'<br>'+op.words+
+      const op=action(example,step,q);
+      return '<tr><td colspan="3" class="eq-annotation">'+step.label+' · '+reasons[step.focus]+'<br>'+
+        (step.focus==='clear'?'分母的最小公倍数：'+math(lcmNotation(q))+'<br>':'')+op.words+
         (op.value?' '+math(op.value):'')+'</td></tr>'+row(step.target);
     }).join('');
     return '<div class="eq-board-scroll"><table class="eq-board" aria-label="逐行解方程"><tbody>'+row(q.tex)+lines+'</tbody></table></div>';
@@ -225,7 +272,7 @@
       const example=examples[sample],q=questions[example.index];
       const stages=code==='D6'?q.stages:q.stages.filter(s=>s.focus===topic.id);
       if(position===stages.length){verify(q,example);return;}
-      const step=stages[position],op=action(example,step),reason=reasons[step.focus];
+      const step=stages[position],op=action(example,step,q),reason=reasons[step.focus];
       const [error,hint]=example.errors[step.focus];
       const alt=step.focus==='clear'&&example.alternate;
       const choices=shuffle([step.target,error,...(alt?[alt]:[])]);
@@ -236,8 +283,9 @@
         step.focus==='move'?'同一边的两项合并时，指数相加了。':'去分母时漏乘了原来的常数项。';
       const pitfalls=shuffle([hint,otherHint]);
       host.innerHTML=header()+box(step.tex)+'<h4>'+(stages.length>1?'第 '+(position+1)+' / '+stages.length+' 步 · ':'')+step.label+'</h4>'+
-        '<p>这一步的依据是什么？</p><div class="eq-lab-choices eq-compact">'+options(basis,'data-reason')+'</div>'+
-        '<p class="eq-lab-feedback" data-reason-feedback role="status"></p>'+
+        (step.focus==='clear'?'<section class="eq-manip eq-lcm" data-lcm></section>':'')+
+        '<section data-basis'+(step.focus==='clear'?' hidden':'')+'><p>这一步的依据是什么？</p><div class="eq-lab-choices eq-compact">' +options(basis,'data-reason')+'</div>'+
+        '<p class="eq-lab-feedback" data-reason-feedback role="status"></p></section>'+
         '<section data-transform hidden><p class="eq-annotation">'+op.words+(op.value?' '+math(op.value):'')+'</p><div class="eq-symbols">'+math(op.formula)+'</div>'+
         (law?'<details class="eq-notes"><summary>查看'+law.title+'</summary>'+propertyText(law)+'</details>':'')+
         '<p>'+(alt?'下面哪些变形可行？任选一种。':'按这个操作，下一行怎么写？')+'</p><div class="eq-lab-choices">'+options(choices,'data-choice',true)+'</div>'+
@@ -248,6 +296,9 @@
         '<div class="eq-lab-actions"><button type="button" data-next hidden></button>'+practice+'</div>';
       bindHeader();
       const get=s=>host.querySelector(s),all=s=>[...host.querySelectorAll(s)];
+      if(step.focus==='clear'){
+        mountLcm(get('[data-lcm]'),q,example,()=>{get('[data-basis]').hidden=false;});
+      }
       all('[data-reason]').forEach(b=>b.onclick=()=>{
         const ok=basis[Number(b.dataset.reason)]===reason;mark(b,ok);
         get('[data-reason-feedback]').textContent=ok?'依据正确。':({

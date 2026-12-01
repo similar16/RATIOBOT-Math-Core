@@ -195,10 +195,12 @@
       previous = tex;
     }
     let multiplier = null;
+    let denominators = [];
     if (sides.flat().some(piece => piece.form === 'fraction')) {
       current = sides.map(normalizeDenominators);
       line('分子和分母同乘，先把分母化为整数', current);
-      multiplier = rational(current.flat().reduce((n, piece) => piece.denominator ? lcm(n, piece.denominator.n) : n, 1n));
+      denominators = [...new Set(current.flat().filter(piece => piece.denominator).map(piece => piece.denominator.n))];
+      multiplier = rational(denominators.reduce(lcm, 1n));
       current = current.map(side => multiplyOutDenominators(side, multiplier));
       line('去分母 · 两边都乘 ' + multiplier.n, current);
     }
@@ -216,7 +218,7 @@
     }
     line('合并同类项', [[plain(sub(left.a, right.a), 0)], [plain(0, sub(right.b, left.b))]]);
     line('系数化为1', variable + '=' + numericTex(answer));
-    return { lines, multiplier };
+    return { lines, multiplier, denominators };
   }
 
   function question(sides, variable, focus) {
