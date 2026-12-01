@@ -40,14 +40,16 @@ async function checkCorrections() {
     };
     for (const [i,q] of qs.entries()) {
       await tick();
-      q.stages.forEach((stage,j) => fill(stage,i < 3 && (j===0 || (i===0 && j===1))));
+      assert.equal(get('.transfer-demo'),null,'D6 excludes the optional transfer board during practice');
+      q.stages.forEach((stage,j) => fill(stage,i < 3 && (j===0 || (i===0 && stage.focus==='move'))));
       if (i===4) now += 24000;
       get('#equation-next').click();
     }
     await tick();
     const attemptId = pending.runId;
     assert.match(get('.equation-correction-summary h2').textContent,/3 道错题，还需订正 4 步/);
-    for (const [i,j] of [[0,0],[0,1],[1,0],[2,0]]) {
+    for (const [i,j] of [[0,0],[0,2],[1,0],[2,0]]) {
+      assert.equal(get('.transfer-demo'),null,'D6 excludes the optional transfer board during corrections');
       fill(qs[i].stages[j],true);
       get('#equation-repair-check').click();
       assert.match(get('#equation-repair-feedback').textContent,/仍有误/);

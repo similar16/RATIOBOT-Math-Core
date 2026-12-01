@@ -122,7 +122,7 @@
     }
 
     function transferBoard(q) {
-      if (q.focus !== 'move') return '';
+      if (q.focus !== 'move' || run.topic.code === 'D6') return '';
       const sides = q.tex.split('=');
       if (sides.length !== 2 || sides.some(side => !/^[+\-a-z0-9.]+$/i.test(side))) return '';
       const slots = sides.map(side => '<span class="term-side">' +

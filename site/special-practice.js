@@ -166,10 +166,11 @@ function check(){if(identity()!==owner||!B.ready()){reset();B.go('account');retu
 function header(){return '<div class="page-heading"><div><div class="eyebrow">PART G · SPECIAL PRACTICE</div><h2>专项加练</h2><p>每类50套，每套5题。选定题型后，可在练习页切换套号。</p></div><button type="button" class="ghost" id="spHome">返回首页</button></div>';}
 function common(){page.querySelector('#spHome').onclick=()=>B.go('home');}
 function history(){const records=progress().records||[];return '<div class="sp-history"><h3>最近专项练习</h3>'+(records.slice(0,10).map(r=>'<div class="sp-record">'+esc(r.title)+' · '+esc(displayCode(r.cardId))+' · 首答 '+r.correct+'/5'+(r.corrected?' · 已订正':'')+' · '+esc(new Date(r.at).toLocaleString('zh-CN'))+'</div>').join('')||'<p>完成第一组后，记录会保存在当前学生账号。</p>')+'</div>';}
-function menu(){
+function menu(equationCode){
  closeEquations();run=null;token++;
  if(!B.ready()){page.innerHTML=header()+'<div class="sp-empty">请先登录学生账号。</div>';common();return;}
  owner=identity();
+ if (/^D[1-6]$/.test(equationCode)) return openEquations(equationCode);
  if (resumePending()) return;
  const best=progress().best||{};
  const isExam=code=>displayCode(code).startsWith('T');
@@ -440,5 +441,5 @@ async function submit(event) {
  }
 }
 function reset(){closeEquations();run=null;owner='';token++;page.innerHTML='';}
-window.SpecialPracticeUI={open:menu,reset,resumeCard,start:card=>{owner=identity();start(card);}};
+window.SpecialPracticeUI={open:menu,loadEquationEngine:()=>loadEquationAsset('equation-engine.js'),reset,resumeCard,start:card=>{owner=identity();start(card);}};
 })();

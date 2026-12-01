@@ -900,6 +900,7 @@ footer{text-align:center;padding:30px;color:#8C7E82;font:900 10px ui-monospace;l
 <link rel="stylesheet" href="mistakes.css?v=20261104-1">
 <link rel="stylesheet" href="paper-mistakes.css?v=20261104-1">
 <link rel="stylesheet" href="autumn-report.css">
+<link rel="stylesheet" href="equation-lab.css">
 </head>
 <body data-base-theme-system="v1">
   <div class="bg-grid"></div>
@@ -1005,9 +1006,9 @@ footer{text-align:center;padding:30px;color:#8C7E82;font:900 10px ui-monospace;l
     <section id="specialPractice" class="page" aria-label="专项加练"></section>
     <section id="wordProblems" class="page" aria-label="方程应用题分析"></section>
 <section id="mistakes" class="page" aria-label="试卷错题修复站"><div id="paperStudent"></div><details id="practiceArchivePanel"><summary>线上训练错题参考（不计入试卷统计）</summary><div id="practiceMistakes"></div></details></section>
-    <section id="knowledge" class="page"><div class="page-heading"><div><div class="eyebrow">PART A · KNOWLEDGE</div><h2>知识点库</h2><p>先理解方法，再回顾知识。选择一个分支开始学习。</p></div></div><div class="knowledge-options"><button class="portal-card" data-go="rules"><span class="portal-num">A1</span><div><h3>法则实验室</h3><p>通过互动演示理解符号、绝对值和运算步骤。</p></div><span class="arrow">↗</span></button><button class="portal-card" data-go="review"><span class="portal-num">A2</span><div><h3>知识点回顾</h3><p>按老师开放的进度随机填空。每空1 R，连续5题全对可补签。</p></div><span class="arrow">↗</span></button></div></section>
+    <section id="knowledge" class="page"><div class="page-heading"><div><div class="eyebrow">PART A · KNOWLEDGE</div><h2>知识点库</h2><p>先理解方法，再回顾知识。选择一个分支开始学习。</p></div></div><div class="knowledge-options"><button class="portal-card" data-go="rules"><span class="portal-num">A1</span><div><h3>法则实验室</h3><p>按章节探索有理数、代数式和一元一次方程。</p></div><span class="arrow">↗</span></button><button class="portal-card" data-go="review"><span class="portal-num">A2</span><div><h3>知识点回顾</h3><p>按老师开放的进度随机填空。每空1 R，连续5题全对可补签。</p></div><span class="arrow">↗</span></button></div></section>
 <section id="rules" class="page"><nav class="knowledge-branches" aria-label="知识点库分支"><button class="ghost" data-go="knowledge">← 知识点库</button><button class="ghost" data-go="rules">法则实验室</button><button class="ghost" data-go="review">知识点回顾</button></nav>
-      <div class="page-heading"><div><div class="eyebrow">PART A</div><h2>机器人法则实验室</h2><p>每次只记一个判断动作：先判断，再运算。</p></div></div>
+      <div class="page-heading"><div><div class="eyebrow">PART A</div><h2>机器人法则实验室</h2><p>选一条法则，动手试一次。</p></div></div>
       <div class="lab-layout">
         <div id="ruleTabs" class="rule-tabs"></div>
         <div class="lab-stage">
@@ -1343,6 +1344,7 @@ footer{text-align:center;padding:30px;color:#8C7E82;font:900 10px ui-monospace;l
 <script src="credential-forms.js"></script>
 <script src="word-problems/progress.js"></script>
 <script src="word-problems-entry.js"></script>
+<script src="equation-lab.js"></script>
   <script>
 (function(global){
   'use strict';
@@ -1991,7 +1993,7 @@ setTimeout(()=>{try{renderHonorGrowth();updateRingsProfileHint();}catch(e){}},50
     }
     if(id==='equationSpotlight'){window.location.assign('games/equation-spotlight/index.html?from=ratiobot&v=8a977e4b7185');return}
     if(!opts.fromHistory)recordGameNavigation(id);
-    window.dailyUI?.route(id);$$('.page').forEach(x=>x.classList.toggle('active',x.id===id));$$('[data-go]').forEach(x=>x.classList.toggle('active',(x.dataset.go===id||(id==='rings'&&x.matches('.game-nav-primary [data-go="games"]'))||(x.dataset.go==='knowledge'&&['rules','review'].includes(id)))));if(id==='growth')renderGrowth?.();if(id==='profile')window.StudentProfileCard?.render?.();if(id==='stats')renderStats?.();if(id==='account')renderAccount?.();if(id==='rings')ensureRingsLoaded?.();if(id==='classmates')loadStudentClassWall();if(id==='review')window.reviewUI?.open(opts.reviewMode);if(id==='specialPractice')window.SpecialPracticeUI?.open();if(id==='wordProblems')window.RatioWordProblemsUI?.open();if(id==='mistakes'){window.PaperMistakes?.open();window.MistakeBook?.open();}window.scrollTo({top:0,behavior:'smooth'});
+    window.dailyUI?.route(id);$$('.page').forEach(x=>x.classList.toggle('active',x.id===id));$$('[data-go]').forEach(x=>x.classList.toggle('active',(x.dataset.go===id||(id==='rings'&&x.matches('.game-nav-primary [data-go="games"]'))||(x.dataset.go==='knowledge'&&['rules','review'].includes(id)))));if(id==='growth')renderGrowth?.();if(id==='profile')window.StudentProfileCard?.render?.();if(id==='stats')renderStats?.();if(id==='account')renderAccount?.();if(id==='rings')ensureRingsLoaded?.();if(id==='classmates')loadStudentClassWall();if(id==='review')window.reviewUI?.open(opts.reviewMode);if(id==='specialPractice')window.SpecialPracticeUI?.open(opts.equationCode);if(id==='wordProblems')window.RatioWordProblemsUI?.open();if(id==='mistakes'){window.PaperMistakes?.open();window.MistakeBook?.open();}window.scrollTo({top:0,behavior:'smooth'});
   }
   document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
   function setStudentGameMenu(open){
@@ -2364,16 +2366,28 @@ setTimeout(()=>{try{renderHonorGrowth();updateRingsProfileHint();}catch(e){}},50
 
   function derivedRow(label,html){return `<div class="demo-derived"><small>${label}</small><div class="demo-mini-expression">${html}</div></div>`;}
 
+  const ruleChapters=window.EquationRuleLab?.chapters(E.RULES) || [{title:'运算法则',rules:E.RULES}];
+  const orderedRules=ruleChapters.flatMap(chapter=>chapter.rules);
   function renderRules(){
-    $('#ruleTabs').innerHTML=E.RULES.map((r,i)=>`<button class="rule-tab ${i===state.currentRule?'active':''}" data-rule="${i}"><b class="${['mix','power'].includes(r.id)?'math-theme-icon':''}">${r.icon}</b><span>${r.title}</span></button>`).join('');
-    $$('.rule-tab').forEach(b=>b.onclick=()=>{state.currentRule=Number(b.dataset.rule); updateRule();});
+    $('#ruleTabs').innerHTML=ruleChapters.map((chapter,i)=>`<details class="rule-chapter" ${i===0?'open':''}><summary>${chapter.title}</summary><div>${chapter.rules.map(r=>{
+      const index=orderedRules.indexOf(r);
+      return `<button type="button" class="rule-tab" data-rule="${index}"><b aria-hidden="true" class="${['mix','power'].includes(r.id)?'math-theme-icon':''}">${r.icon||r.id}</b><span>${r.title}</span></button>`;
+    }).join('')}</div></details>`).join('');
+    $$('.rule-tab').forEach(b=>b.onclick=()=>{state.currentRule=Number(b.dataset.rule);updateRule();});
     updateRule();
   }
   function updateRule(){
-    const r=E.RULES[state.currentRule];
-    $$('.rule-tab').forEach((b,i)=>b.classList.toggle('active',i===state.currentRule));
-    $('#ruleIcon').textContent=r.icon; $('#ruleTitle').textContent=r.title;
+    const r=orderedRules[state.currentRule];
+    $$('.rule-tab').forEach(b=>{
+      const active=Number(b.dataset.rule)===state.currentRule;
+      b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));
+      if(active)b.closest('details').open=true;
+    });
+    $('#ruleIcon').textContent=r.icon||r.id; $('#ruleTitle').textContent=r.title;
     $('#mascotRuleTitle').textContent=r.title; $('#mascotRuleShort').textContent=r.short; $('#mascotRuleSteps').innerHTML=r.steps.map(x=>`<li>${x}</li>`).join('');
+    const cards=r.id.startsWith('D')?['左边','右边','等式']:r.id.startsWith('alg_')?['系数','字母','代数式']:['符号','绝对值','有理数'];
+    ['#robotRedText','#robotBlueText','#robotCenterText'].forEach((id,i)=>$(id).textContent=cards[i]);
+    $('#labRobot svg').setAttribute('aria-label','数牌小方 · '+cards.join('、'));
     if(r.id==='add') initAddDemo();
     else if(r.id==='sub') initSubDemo();
     else if(r.id==='addsub') initAddSubDemo();
@@ -2383,7 +2397,23 @@ setTimeout(()=>{try{renderHonorGrowth();updateRingsProfileHint();}catch(e){}},50
     else if(r.id==='power') initPowerDemo();
     else if(r.id==='super') initSuperDemo();
     else if(r.id.startsWith('alg_')) window.AlgebraUI?.renderRule(r.id);
+    else if(r.id.startsWith('D')) renderEquationRule(r.id);
     $('#labRobot').animate([{transform:'translateY(0)'},{transform:'translateY(-7px)'},{transform:'translateY(0)'}],{duration:500});
+  }
+
+  async function renderEquationRule(code){
+    const panel=document.createElement('div');
+    $('#ruleDemo').replaceChildren(panel);
+    panel.textContent='正在加载方程示例…';
+    try{
+      await window.SpecialPracticeUI.loadEquationEngine();
+      if(panel.isConnected)window.EquationRuleLab.mount(panel,code,
+        equationCode=>go('specialPractice',{equationCode}));
+    }catch{
+      if(!panel.isConnected)return;
+      panel.innerHTML='<p>方程示例未加载。</p><button type="button" class="ghost">重新加载</button>';
+      panel.querySelector('button').onclick=()=>renderEquationRule(code);
+    }
   }
 
   function initAddDemo(pair=randomAddPair()){
@@ -2567,7 +2597,7 @@ setTimeout(()=>{try{renderHonorGrowth();updateRingsProfileHint();}catch(e){}},50
     $$('[data-order]').forEach(btn=>btn.onclick=()=>{const i=Number(btn.dataset.order);if(i!==next){btn.classList.add('wrong');$('#superMsg').textContent='这一步还没轮到。按“括号 → 乘方 → 乘除 → 加减”的层级继续。';$('#superMsg').className='demo-message bad';setTimeout(()=>btn.classList.remove('wrong'),260);return;}btn.classList.add('done');next++;if(next>=x.steps.length){$('#orderProgress').textContent='✓ 顺序全部正确';$('#superMsg').textContent='✓ 运算顺序判断完成。';$('#superMsg').className='demo-message good';beep(860,.07);}else{$('#orderProgress').textContent=`✓ 已完成 ${next} 步，请选择第 ${next+1} 步。`;$('#superMsg').textContent='顺序正确，继续。';$('#superMsg').className='demo-message good';}});
   }
 
-  $('#ruleNext').onclick=()=>{state.currentRule=(state.currentRule+1)%E.RULES.length;updateRule();beep(720,.06)};
+  $('#ruleNext').onclick=()=>{state.currentRule=(state.currentRule+1)%orderedRules.length;updateRule();beep(720,.06)};
 
   // Config rendering
   const groups={
