@@ -970,26 +970,6 @@ footer{text-align:center;padding:30px;color:#8C7E82;font:900 10px ui-monospace;l
         </div>
       </div>
 
-      <section class="midautumn-home-banner autumn-break-banner" id="autumnHome" hidden>
-        <img src="assets/autumn-break-frame-2026.png" alt="南瓜头像框" loading="lazy" decoding="async">
-        <div>
-          <small lang="en">AUTUMN BREAK · LIMITED COLLECTION</small>
-          <h3>秋假限时任务 · 南瓜头像框</h3>
-          <p>11 月 14–19 日（北京时间）。D1 每套 30 秒内全对，D2 每套 40 秒内全对，各累计 10 次。</p>
-          <b id="autumnHomeStatus"></b>
-        </div>
-        <button class="primary" data-go="specialPractice">去专项加练 →</button>
-      </section>
-      <div class="midautumn-home-banner" id="midAutumnHomeBanner">
-        <div class="midautumn-home-icon"><img src="assets/midautumn-frame-2026-clear.png?v=20260926-clear" alt="中秋限定头像框"></div>
-        <div class="midautumn-home-copy"><small>MID-AUTUMN · LIMITED COLLECTION</small><h3>中秋限定 · 月兔头像框</h3><p>连续 2 天：知识点总结 10 空 + 加减乘除乘方混合运算 5 局；两天中的任意 1 天完成神秘房间当天发布的挑战题，即可永久拥有。</p><b id="midAutumnHomeStatus">登录学生账号后开始累计</b></div>
-        <button class="primary" data-go="growth">查看收集任务 →</button>
-      </div>
-      <div class="nationalday-home-banner" id="nationalDayHomeBanner">
-        <div class="nationalday-home-icon"><img src="assets/national-day-frame-2026.png" alt="国庆限定头像框"></div>
-        <div class="nationalday-home-copy"><small>NATIONAL DAY · LIMITED COLLECTION</small><h3>国庆限定 · 星旗头像框</h3><p>10月2日—10月8日限时：每天完成知识点回顾 20 空 + 五种运算全覆盖混合挑战 5 局 + 神秘房间当天挑战。累计 4 个达标日，永久获得头像框，并记录实体主题冰箱贴领取资格。</p><b id="nationalDayHomeStatus">10月2日开启</b></div>
-        <button class="primary" data-go="growth">查看国庆任务 →</button>
-      </div>
       <div class="portal-grid v8">
         <button class="portal-card" data-go="knowledge"><span class="portal-num">A</span><div><h3>知识点库</h3><p>法则实验室理解方法，知识点回顾巩固定义与法则。</p></div><span class="arrow">↗</span></button>
         <button class="portal-card hot" data-go="train"><span class="portal-num">B</span><div><h3>核心挑战</h3><p>10 题一局，Combo、BOSS 与即时修复。</p></div><span class="arrow">↗</span></button>
@@ -1137,6 +1117,23 @@ footer{text-align:center;padding:30px;color:#8C7E82;font:900 10px ui-monospace;l
       <div id="growthGuard" class="growth-guard hidden"><div class="eyebrow">NO PLAYER</div><h3>先建立学生档案</h3><p>使用教师发布的班级学号登录；游戏期间无需再次输入密码。</p><button class="primary" data-go="account">进入学生入口 →</button></div>
       <div id="growthContent" class="hidden">
         <section id="equationWeekGrowth" class="eqw-panel" aria-label="第六章道具" hidden></section>
+        <details id="limitedTaskArchive" class="limited-archive">
+          <summary>已结束的限时任务</summary>
+          <section id="equationWeekArchive" class="eqw-panel" hidden></section>
+          <article id="autumnGrowth">
+            <a href="assets/autumn-break-frame-2026-original.jpeg" aria-label="查看南瓜头像框原图"><img src="assets/autumn-break-frame-2026.png" alt="" loading="lazy" decoding="async"></a>
+            <div><h4>秋假 · 南瓜头像框</h4><p>11 月 14–19 日 · D1、D2 限时练习</p><p id="autumnGrowthStatus"></p></div>
+          </article>
+          <article id="nationalDayEvent">
+            <img src="assets/national-day-frame-2026.png" alt="" loading="lazy" decoding="async">
+            <div><h4>国庆 · 星旗头像框</h4><p>10 月 2–8 日 · 四日同行计划</p><p id="nationalDayStatus"></p><p id="nationalDayDateList"></p></div>
+          </article>
+          <article id="midAutumnEvent">
+            <img src="assets/midautumn-frame-2026-clear.png?v=20260926-clear" alt="" loading="lazy" decoding="async">
+            <div><h4>中秋 · 月兔头像框</h4><p>知识点回顾、混合运算和神秘房间挑战</p><p id="midAutumnStatus"></p><p id="midAutumnDateList"></p></div>
+          </article>
+          <button type="button" class="ghost small" data-go="profile">到个人名片查看、佩戴已获头像框</button>
+        </details>
         <div class="growth-hero longterm">
           <div class="longterm-copy">
             <div class="growth-id"><span id="growthClass">班级 —</span><span id="growthStudent">学号 —</span><span id="growthGames">0 局</span></div>
@@ -1163,49 +1160,7 @@ footer{text-align:center;padding:30px;color:#8C7E82;font:900 10px ui-monospace;l
         <div class="dual-economy">
           <div class="economy-card xp"><small>XP · 长期成长</small><b>升级人物与数学基地</b><p>XP 永久累计、不消费。每 9 个等级完成一个主题 BASE：Lv1–9 为 BASE1，Lv10–18 为 BASE2……Lv82–90 为 BASE10。每个 BASE 都有 9 个逐步累积的形象级别。</p></div>
           <div class="economy-card r"><small>R积分 · 每日货币</small><b id="rWalletSummary">余额 0 · 今日 0/40</b><p>R积分每天最多获得 40；20 分点亮当天打卡，40 分满卡。R积分不再推进基地，未来只用于头像边框、卡面、背景、领奖台和基地装饰等非战力收藏。</p></div>
-<section class="midautumn-event autumn-break-banner" id="autumnGrowth" hidden>
-  <div class="midautumn-event-head"><div><h3>秋假限时任务 · 南瓜头像框</h3><p>11 月 14–19 日（北京时间）。D1 每套 30 秒内全对，D2 每套 40 秒内全对，各累计 10 次。</p></div><img src="assets/autumn-break-frame-2026-original.jpeg" alt="南瓜头像框" loading="lazy" decoding="async"></div>
-  <p id="autumnGrowthStatus" role="status"></p>
-  <button class="primary" data-go="specialPractice">去专项加练</button>
-  <button class="ghost" id="autumnEquip" type="button">佩戴南瓜头像框</button>
-</section>
-<div class="midautumn-event nationalday-event" id="nationalDayEvent">
-  <div class="midautumn-event-head"><div><div class="eyebrow">NATIONAL DAY · 2026 LIMITED</div><h3>国庆限定 · 四日同行计划</h3><p>活动时间 10 月 2 日—10 月 8 日，不要求连续。每天完成 20 空 + 5 局可点亮 1 个训练达标日；累计 4 个训练达标日，并累计完成 4 天神秘房间，即可解锁限定头像框与实体主题冰箱贴领取资格。两类日期不要求重合。</p></div><span class="midautumn-event-badge nationalday-event-badge">4 DAYS · LIMITED</span></div>
-  <div class="midautumn-event-body">
-    <div class="midautumn-reward nationalday-reward"><div class="midautumn-reward-preview"><img class="reward-avatar" id="nationalDayAvatarPreview" src="assets/img_f3d2d6b03565.svg" alt="头像预览"><img class="reward-frame" loading="lazy" decoding="async" src="assets/national-day-frame-2026.png" alt="国庆限定头像框"></div><div><b>星旗头像框 · 2026</b><span>数字奖励：永久收藏</span><span>实体奖励：主题冰箱贴领取资格</span></div></div>
-    <div>
-      <div class="midautumn-task-grid">
-        <article class="midautumn-task" id="nationalDayDaysTask"><small>历史累计 · 训练达标</small><b id="nationalDayDayCount">0 / 4 天</b><p>每天完成 20 空 + 5 局即可记 1 个训练达标日；历史日期不会因换天清零。</p><div class="midautumn-track"><i id="nationalDayDayBar"></i></div></article>
-        <article class="midautumn-task" id="nationalDayKnowledgeTask"><small>今日 · 知识点回顾</small><b id="nationalDayKnowledgeCount">0 / 20 空</b><p>按“空”累计，不按题数累计。</p><div class="midautumn-track"><i id="nationalDayKnowledgeBar"></i></div></article>
-        <article class="midautumn-task" id="nationalDayMixedTask"><small>今日 · 五运算挑战</small><b id="nationalDayMixedCount">0 / 5 局</b><p>仅统计加、减、乘、除、乘方全部出现的超级混合完整局。</p><div class="midautumn-track"><i id="nationalDayMixedBar"></i></div></article>
-        <article class="midautumn-task optional" id="nationalDaySecretTask"><small>累计 · 神秘房间</small><b id="nationalDaySecretCount">未完成</b><p>活动期间累计完成 4 个不同日期的神秘房间挑战题。</p><div class="midautumn-track"><i id="nationalDaySecretBar"></i></div></article>
-      </div>
-      <div class="midautumn-event-status" id="nationalDayStatus">正在读取国庆活动的历史累计记录…</div>
-      <div class="midautumn-actions"><button class="ghost" id="nationalDaySecretBtn">去神秘房间做挑战题</button><button class="ghost event-equip" id="nationalDayEquipBtn" disabled>累计 4 天后解锁</button></div>
-      <div class="midautumn-date-list" id="nationalDayDateList">历史累计日期会记录在这里，换天不会清零。</div>
-    </div>
-  </div>
-</div>
-
         </div>
-
-        <section class="midautumn-event" id="midAutumnEvent">
-          <div class="midautumn-event-head"><div><div class="eyebrow">MID-AUTUMN · LIMITED COLLECTION</div><h3>中秋限定头像框收集任务</h3><p>连续 2 个自然日完成每日两项任务；这两天中的任意 1 天再完成神秘房间当天发布的挑战题，即可永久解锁中秋头像框，之后可随时佩戴或摘下。</p></div><span class="midautumn-event-badge">限定收藏 · 永久拥有</span></div>
-          <div class="midautumn-event-body">
-            <div class="midautumn-reward"><div class="midautumn-reward-preview"><img id="midAutumnAvatarPreview" class="reward-avatar" alt="当前头像预览"><img class="reward-frame" data-src="assets/midautumn-frame-2026-clear.png?v=20260926-clear" alt="" loading="lazy" decoding="async" fetchpriority="low"></div><div><b>月兔团圆 · 中秋头像框</b><span>不替换 BASE / 换装，只叠加在当前头像外层</span></div></div>
-            <div>
-              <div class="midautumn-task-grid">
-                <div class="midautumn-task" id="midAutumnDaysTask"><small>① 连续达标</small><b id="midAutumnDayCount">0 / 2 天</b><p>前两项必须在连续两个自然日内分别完成。</p><div class="midautumn-track"><i id="midAutumnDayBar"></i></div></div>
-                <div class="midautumn-task" id="midAutumnKnowledgeTask"><small>② 今日 · 知识点总结</small><b id="midAutumnKnowledgeCount">0 / 10 空</b><p>知识点回顾中提交的填空累计计入；答题后照常即时订正。</p><div class="midautumn-track"><i id="midAutumnKnowledgeBar"></i></div></div>
-                <div class="midautumn-task" id="midAutumnMixedTask"><small>③ 今日 · 加减乘除乘方混合运算</small><b id="midAutumnMixedCount">0 / 5 局</b><p>仅“超级混合运算”（含加、减、乘、除、乘方）计入；难度 / 数类型不限。</p><div class="midautumn-track"><i id="midAutumnMixedBar"></i></div></div>
-                <div class="midautumn-task optional" id="midAutumnSupplementTask"><small>④ 两天中任选 1 天</small><b id="midAutumnSupplementCount">未完成</b><p>完成当天神秘房间里老师发布的挑战题，系统会自动记录；只需其中一天完成。</p><div class="midautumn-track"><i id="midAutumnSupplementBar"></i></div></div>
-              </div>
-              <div class="midautumn-event-status" id="midAutumnStatus">正在读取任务进度…</div>
-              <div class="midautumn-date-list" id="midAutumnDateList"></div>
-              <div class="midautumn-actions"><button id="midAutumnSupplementBtn" class="ghost" data-go="daily">去神秘房间做挑战题</button><button id="midAutumnEquipBtn" class="primary event-equip" disabled>完成任务后解锁</button><button class="ghost" data-go="review">去做知识点总结</button><button class="ghost" data-go="train">去做加减乘除乘方混合运算</button></div>
-            </div>
-          </div>
-        </section>
         <section class="checkin-shell" id="checkinShell">
           <div class="checkin-head">
             <div><div class="eyebrow">DAILY GAME CHECK-IN · AVATAR</div><h3>每日打卡 · 头像与换装图鉴</h3><p>打卡换装是独立头像收藏；上方 BASE 主题成长形象按 XP 自动升级，两个系统互不覆盖。</p></div>
@@ -1951,7 +1906,7 @@ setTimeout(()=>{try{renderHonorGrowth();updateRingsProfileHint();}catch(e){}},50
   }
   function refreshHintButton(){const btn=$('#hintBtn');if(!btn)return;const p=currentProfile();const level=levelInfo(p&&p.xp||0).level;const src=avatarSrcByLevel(level,true,null,true);btn.innerHTML=`<span class="hint-bot-wrap"><img class="hint-bot" src="${src}" alt=""></span><span>提示</span>`;}
   function renderGrowthAvatar(){ const p=currentProfile(); const level=levelInfo(p&&p.xp||0).level; const base=avatarSrcByLevel(level,false,p&&p.equip),baseMini=avatarSrcByLevel(level,true,p&&p.equip),framed=!!equippedFestival(p); const src=p?(framed?framedAvatarForProfile(p,base):checkinAvatarForProfile(p,base)):base,mini=p?(framed?framedAvatarForProfile(p,baseMini):checkinAvatarForProfile(p,baseMini)):baseMini; const hero=$('#heroRobot'); if(hero) hero.src=src; const grow=$('#growthRobot'); if(grow) grow.src=src; const btn=$('#playerBtn'); if(btn){btn.dataset.avatar=mini;} applyFestivalFrameUI(p); refreshHintButton(); }
-  function refreshPlayerUI(){const p=currentProfile(),btn=$('#playerBtn');if(!btn)return;const topLogout=$('#topLogoutBtn');if(topLogout)topLogout.classList.toggle('hidden',!p);const level=levelInfo(p&&p.xp||0).level;const def=avatarSrcByLevel(level,true,p&&p.equip),mini=p?(equippedFestival(p)?framedAvatarForProfile(p,def):checkinAvatarForProfile(p,def)):def;if(p){btn.dataset.go='profile';btn.title='打开个人名片';btn.innerHTML=`<span class="player-mini-wrap"><img class="player-mini" src="${mini}" alt="当前头像"></span><span>${p.classCode} · ${p.studentId}号</span>`;btn.classList.add('logged');}else{btn.dataset.go='account';btn.title='学生登录';btn.innerHTML=`<span class="player-mini-wrap"><img class="player-mini" src="${mini}" alt="默认头像"></span><span>学生入口</span>`;btn.classList.remove('logged');}applyFestivalFrameUI(p);renderMidAutumnHome(p);renderNationalDayHome(p);renderNationalHome(p);renderAutumnBreak(p);renderGrowthAvatar();}
+  function refreshPlayerUI(){const p=currentProfile(),btn=$('#playerBtn');if(!btn)return;const topLogout=$('#topLogoutBtn');if(topLogout)topLogout.classList.toggle('hidden',!p);const level=levelInfo(p&&p.xp||0).level;const def=avatarSrcByLevel(level,true,p&&p.equip),mini=p?(equippedFestival(p)?framedAvatarForProfile(p,def):checkinAvatarForProfile(p,def)):def;if(p){btn.dataset.go='profile';btn.title='打开个人名片';btn.innerHTML=`<span class="player-mini-wrap"><img class="player-mini" src="${mini}" alt="当前头像"></span><span>${p.classCode} · ${p.studentId}号</span>`;btn.classList.add('logged');}else{btn.dataset.go='account';btn.title='学生登录';btn.innerHTML=`<span class="player-mini-wrap"><img class="player-mini" src="${mini}" alt="默认头像"></span><span>学生入口</span>`;btn.classList.remove('logged');}applyFestivalFrameUI(p);renderNationalHome(p);renderAutumnBreak(p);renderGrowthAvatar();}
 
   function displayDateLong(iso){try{return new Intl.DateTimeFormat('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(iso));}catch(e){return iso||''}}
   function todayKey(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
@@ -2087,13 +2042,17 @@ setTimeout(()=>{try{renderHonorGrowth();updateRingsProfileHint();}catch(e){}},50
   function midAutumnProgress(p){const ev=midAutumnEvent(p),keys=Object.keys(ev.days||{}).sort(),qualified=keys.filter(k=>midAutumnQualified(ev.days[k]));let best=0,run=0,prev='';for(const k of qualified){if(prev&&dateKey(addDays(parseDateKey(prev),1))===k)run++;else run=1;best=Math.max(best,run);prev=k;}let pair=null;for(let i=1;i<qualified.length;i++){const a=qualified[i-1],b=qualified[i];if(dateKey(addDays(parseDateKey(a),1))===b&&(ev.days[a]?.secretRoom||ev.days[b]?.secretRoom)){pair=[a,b];break;}}return{ev,qualified,best:Math.min(2,best),pair};}
   function midAutumnEvaluate(p){const s=midAutumnProgress(p),ev=s.ev;if(ev.unlocked||!s.pair)return false;ev.unlocked=true;ev.equipped=true;ev.unlockedAt=new Date().toISOString();ev.equippedUpdatedAt=ev.unlockedAt;ev.unlockPair=s.pair.slice();return true;}
   function midAutumnFrameOn(p){if(!p)return false;const ev=midAutumnEvent(p);return !!(ev.unlocked&&ev.equipped);}
-  function midAutumnRecordMixed(p,stage){if(!MID_AUTUMN_MIXED_STAGES.has(stage))return false;const d=midAutumnDay(p);d.mixedRounds+=1;return midAutumnEvaluate(p);}
-  function midAutumnRecordSecretRoom(info){const p=currentProfile();if(!p||!info?.date)return false;const total=Math.max(0,Number(info.totalQuestions||0)),done=new Set((info.submittedSlots||[]).map(Number)).size;if(!total||done<total)return false;const d=midAutumnDay(p,midAutumnCanonicalDate(info.date));if(d.secretRoom)return false;d.secretRoom=true;const unlocked=midAutumnEvaluate(p);saveCurrentProfile(p);renderGrowth();return unlocked;}
+  function midAutumnRecordMixed(p,stage){if(dateKey()>='2026-12-01'||!MID_AUTUMN_MIXED_STAGES.has(stage))return false;const d=midAutumnDay(p);d.mixedRounds+=1;return midAutumnEvaluate(p);}
+  function midAutumnRecordSecretRoom(info){const p=currentProfile();if(!p||!info?.date||midAutumnCanonicalDate(info.date)>='2026-12-01')return false;const total=Math.max(0,Number(info.totalQuestions||0)),done=new Set((info.submittedSlots||[]).map(Number)).size;if(!total||done<total)return false;const d=midAutumnDay(p,midAutumnCanonicalDate(info.date));if(d.secretRoom)return false;d.secretRoom=true;const unlocked=midAutumnEvaluate(p);saveCurrentProfile(p);renderGrowth();return unlocked;}
   let midAutumnCloudReconciling=false,midAutumnCloudReconciledAt=0;
-  async function syncMidAutumnSecretRoomFromCloud(force=false){if(midAutumnCloudReconciling||!cloudClient||!cloudState?.user||cloudState.role!=='student'||!cloudState.classId)return false;if(!force&&Date.now()-midAutumnCloudReconciledAt<60000)return false;midAutumnCloudReconciling=true;try{const uid=cloudState.user.id,[setsR,answersR]=await Promise.all([cloudClient.from('daily_challenge_sets').select('id,challenge_date,questions').eq('class_id',cloudState.classId).eq('published',true),cloudClient.from('daily_challenge_answers').select('set_id,slot').eq('user_id',uid)]);if(setsR.error||answersR.error)return false;const counts=new Map();for(const a of answersR.data||[]){if(!counts.has(a.set_id))counts.set(a.set_id,new Set());counts.get(a.set_id).add(Number(a.slot));}const p=currentProfile();if(!p)return false;let changed=false;for(const set of setsR.data||[]){const total=Array.isArray(set.questions)?set.questions.length:0,done=counts.get(set.id)?.size||0;if(total&&done>=total){const d=midAutumnDay(p,set.challenge_date);if(!d.secretRoom){d.secretRoom=true;changed=true;}}}if(midAutumnEvaluate(p))changed=true;if(changed){saveCurrentProfile(p);renderGrowth();}midAutumnCloudReconciledAt=Date.now();return changed;}catch(e){return false;}finally{midAutumnCloudReconciling=false;}}
+  async function syncMidAutumnSecretRoomFromCloud(force=false){if(midAutumnCloudReconciling||!cloudClient||!cloudState?.user||cloudState.role!=='student'||!cloudState.classId)return false;if(!force&&Date.now()-midAutumnCloudReconciledAt<60000)return false;midAutumnCloudReconciling=true;try{const uid=cloudState.user.id,[setsR,answersR]=await Promise.all([cloudClient.from('daily_challenge_sets').select('id,challenge_date,questions').eq('class_id',cloudState.classId).eq('published',true),cloudClient.from('daily_challenge_answers').select('set_id,slot').eq('user_id',uid)]);if(setsR.error||answersR.error)return false;const counts=new Map();for(const a of answersR.data||[]){if(!counts.has(a.set_id))counts.set(a.set_id,new Set());counts.get(a.set_id).add(Number(a.slot));}const p=currentProfile();if(!p||cloudState.user?.id!==uid)return false;let changed=false;for(const set of setsR.data||[]){const total=Array.isArray(set.questions)?set.questions.length:0,done=counts.get(set.id)?.size||0;if(total&&done>=total&&set.challenge_date<'2026-12-01'){const d=midAutumnDay(p,set.challenge_date);if(!d.secretRoom){d.secretRoom=true;changed=true;}}}if(midAutumnEvaluate(p))changed=true;if(changed){saveCurrentProfile(p);renderGrowth();}midAutumnCloudReconciledAt=Date.now();return changed;}catch(e){return false;}finally{midAutumnCloudReconciling=false;}}
   function applyMidAutumnFrameUI(p){const on=midAutumnFrameOn(p);['.mascot-stage','.growth-robot','.checkin-avatar-preview'].forEach(sel=>document.querySelector(sel)?.classList.toggle('midautumn-framed',on));document.querySelector('#playerBtn .player-mini-wrap')?.classList.toggle('midautumn-framed',on);}
-  function renderMidAutumnHome(p=currentProfile()){const el=$('#midAutumnHomeStatus');if(!el)return;if(!p){el.textContent='登录学生账号后开始累计';return;}p=ensureProfileShape(p);const s=midAutumnProgress(p),d=midAutumnDay(p),ev=s.ev;if(ev.unlocked){el.textContent='✓ 已永久解锁 · '+(ev.equipped?'当前已佩戴':'已收藏，可随时换上');return;}el.textContent='今日：知识 '+d.knowledgeBlanks+'/10 空 · 混合 '+d.mixedRounds+'/5 局 · 连续达标 '+s.best+'/2 天';}
-  function renderMidAutumnEvent(p=currentProfile()){const box=$('#midAutumnEvent');if(!box||!p)return;if($('#growth')?.classList.contains('active')){const frame=box.querySelector('.reward-frame');if(frame&&!frame.getAttribute('src'))frame.src=frame.dataset.src||'';}if(cloudState?.role==='student')syncMidAutumnSecretRoomFromCloud();p=ensureProfileShape(p);const justUnlocked=midAutumnEvaluate(p);if(justUnlocked)saveCurrentProfile(p);const s=midAutumnProgress(p),ev=s.ev,d=midAutumnDay(p),li=levelInfo(p.xp),avatar=framedAvatarForProfile(p,avatarSrcByLevel(li.level,false,p.equip,true));$('#midAutumnAvatarPreview').src=avatar;$('#midAutumnDayCount').textContent=s.best+' / 2 天';$('#midAutumnKnowledgeCount').textContent=d.knowledgeBlanks+' / 10 空';$('#midAutumnMixedCount').textContent=d.mixedRounds+' / 5 局';const secretRoomAny=Object.values(ev.days).some(x=>x?.secretRoom),secretRoomEligible=!!s.pair||!!ev.unlocked;$('#midAutumnSupplementCount').textContent=secretRoomEligible?'✓ 已满足':secretRoomAny?'做过，但不在连续达标两天内':'未完成';$('#midAutumnDayBar').style.width=Math.min(100,s.best/2*100)+'%';$('#midAutumnKnowledgeBar').style.width=Math.min(100,d.knowledgeBlanks/10*100)+'%';$('#midAutumnMixedBar').style.width=Math.min(100,d.mixedRounds/5*100)+'%';$('#midAutumnSupplementBar').style.width=secretRoomEligible?'100%':'0%';$('#midAutumnDaysTask').classList.toggle('done',s.best>=2);$('#midAutumnKnowledgeTask').classList.toggle('done',d.knowledgeBlanks>=10);$('#midAutumnMixedTask').classList.toggle('done',d.mixedRounds>=5);$('#midAutumnSupplementTask').classList.toggle('done',secretRoomEligible);const sb=$('#midAutumnSupplementBtn');sb.disabled=!!d.secretRoom||ev.unlocked;sb.textContent=ev.unlocked?'头像框已永久收藏':d.secretRoom?'✓ 今日神秘房间挑战题已完成':'去神秘房间做挑战题';const eb=$('#midAutumnEquipBtn');eb.disabled=!ev.unlocked;eb.classList.toggle('on',!!ev.equipped);eb.textContent=!ev.unlocked?'完成任务后解锁':ev.equipped?'已佩戴 · 点击摘下':'佩戴中秋头像框';$('#midAutumnStatus').textContent=ev.unlocked?'✓ 中秋限定头像框已永久解锁。以后不受活动时间影响，可随时换上或摘下。':s.best>=2&&secretRoomAny&&!secretRoomEligible?'连续 2 天的“10 空 + 5 局”已经完成，但神秘房间完成日不在这两个达标日内，因此尚未满足解锁条件。':s.best===1?'✓ 第 1 个达标日已完成。头像框需要连续第 2 个自然日再次完成“10 空 + 5 局”；神秘房间挑战题只需这两天中的任意 1 天完成。':'还差：连续两个自然日都完成“10 空 + 5 局”，并在这两天中的任意一天完成神秘房间当天发布的挑战题。';$('#midAutumnDateList').textContent=s.qualified.length?'训练达标：'+s.qualified.map(k=>k.slice(5).replace('-','/')).join('、')+(s.best===1?' · 还差连续下一天':'')+(secretRoomAny?' · 神秘房间已完成过'+(secretRoomEligible?'，且与解锁达标日重合':'，但未与连续达标两天重合'):''):'今天完成两项后，会点亮第 1 个达标日。';eb.onclick=toggleMidAutumnFrame;applyFestivalFrameUI(p);renderMidAutumnHome(p);renderNationalDayHome(p);}
+  function renderMidAutumnEvent(p){
+    if(!p)return;
+    const s=midAutumnProgress(p);
+    $('#midAutumnStatus').textContent=(s.ev.unlocked?'已获得':'未获得')+' · 最长连续达标 '+s.best+' 天'+(s.pair?' · 挑战与达标日期重合':'');
+    $('#midAutumnDateList').textContent=s.qualified.length?'达标日 '+s.qualified.join('、'):'';
+  }
   function toggleMidAutumnFrame(){const p=currentProfile();if(!p)return;const ev=midAutumnEvent(p);if(!ev.unlocked)return;ev.equipped=!ev.equipped;if(ev.equipped)nationalDayEvent(p).equipped=false;ev.equippedUpdatedAt=new Date().toISOString();saveCurrentProfile(p);renderGrowth();if($('#classmates')?.classList.contains('active'))loadStudentClassWall();}
 
   const NATIONAL_START='2026-10-02',NATIONAL_END='2026-10-08';function nationalEvent(p){p=ensureProfileShape(p);return p.economy.events.nationalDay2026||(p.economy.events.nationalDay2026={days:{}})}function nationalActiveDate(k=dateKey()){k=String(k);return k>=NATIONAL_START&&k<=NATIONAL_END}function nationalDay(p,k=dateKey()){const ev=nationalEvent(p);k=midAutumnCanonicalDate(k);ev.days=ev.days||{};ev.days[k]=ev.days[k]||{knowledgeBlanks:0,mixedRounds:0,secretRoom:false};const d=ev.days[k];d.knowledgeBlanks=Number(d.knowledgeBlanks||0);d.mixedRounds=Number(d.mixedRounds||0);d.secretRoom=!!d.secretRoom;return d}function nationalProgress(p){const ev=nationalEvent(p),keys=Object.keys(ev.days||{}).filter(nationalActiveDate).sort(),qualified=keys.filter(k=>Number(ev.days[k].knowledgeBlanks||0)>=20&&Number(ev.days[k].mixedRounds||0)>=5),secret=keys.filter(k=>ev.days[k].secretRoom);return{ev,qualified,secret,days:Math.min(4,qualified.length),secretDays:Math.min(4,secret.length)}}function nationalEvaluate(p){const s=nationalProgress(p),ev=s.ev;if(ev.unlocked||s.days<4||s.secretDays<4)return false;ev.unlocked=true;ev.equipped=true;ev.magnetEligible=true;ev.unlockedAt=new Date().toISOString();ev.equippedUpdatedAt=ev.unlockedAt;midAutumnEvent(p).equipped=false;return true}function nationalFrameOn(p){const ev=p&&nationalEvent(p);return!!(ev?.unlocked&&ev?.equipped)}function equippedFestival(p){
@@ -2116,18 +2075,18 @@ setTimeout(()=>{try{renderHonorGrowth();updateRingsProfileHint();}catch(e){}},50
   function nationalDayFrameOn(p){if(!p)return false;const ev=nationalDayEvent(p);return !!(ev.unlocked&&ev.equipped)}
   function applyNationalDayFrameUI(p=currentProfile()){const on=!!(p&&nationalDayFrameOn(p));document.querySelectorAll('.mascot-stage,.growth-robot,.checkin-avatar-preview,.player-mini-wrap').forEach(el=>el.classList.toggle('nationalday-framed',on))}
   async function toggleNationalDayFrame(){const p=currentProfile();if(!p)return false;const ev=nationalDayEvent(p);if(!ev.unlocked)return false;ev.equipped=!ev.equipped;if(ev.equipped)midAutumnEvent(p).equipped=false;ev.equippedUpdatedAt=new Date().toISOString();saveCurrentProfile(p);refreshPlayerUI();renderGrowth();applyMidAutumnFrameUI(p);applyNationalDayFrameUI(p);if($('#classmates')?.classList.contains('active'))loadStudentClassWall();try{await cloudSyncProfile(p,true)}catch(e){}return ev.equipped}
-  function renderNationalDayHome(p=currentProfile()){const el=$('#nationalDayHomeStatus');if(!el)return;const key=nationalDayDateKey();if(!p){el.textContent='活动时间 10月2日—10月8日';return}const s=nationalDayProgress(p);if(s.ev.unlocked){el.textContent='✓ 已永久解锁 · 实体主题冰箱贴资格已记录';return}if(key<NATIONAL_DAY_2026_START){el.textContent='10月2日开启 · 10月8日截止';return}if(key>NATIONAL_DAY_2026_END){el.textContent='活动已结束 · 仅统计 10月2日—10月8日';return}const d=s.today;el.textContent='训练达标 '+Math.min(s.qualified.length,4)+'/4 天 · 神秘房间 '+Math.min(s.secretDays.length,4)+'/4 天 · 今日：知识 '+Number(d.knowledgeBlanks||0)+'/20 空 · 混合 '+Number(d.mixedRounds||0)+'/5 局'}
-  function renderNationalDayEvent(p=currentProfile()){const box=$('#nationalDayEvent');if(!box)return;const key=nationalDayDateKey(),before=key<NATIONAL_DAY_2026_START,after=key>NATIONAL_DAY_2026_END,active=!before&&!after;if(!p){$('#nationalDayStatus').textContent=before?'10月2日开启，10月8日截止。':after?'本期活动已于10月8日结束。':'登录学生账号后开始累计国庆任务。';return}try{syncMidAutumnSecretRoomFromCloud?.()}catch(e){}const justUnlocked=nationalDayEvaluate(p);if(justUnlocked)saveCurrentProfile(p);const s=nationalDayProgress(p),ev=s.ev,d=s.today,li=levelInfo(p.xp),avatar=framedAvatarForProfile(p,avatarSrcByLevel(li.level,false,p.equip,true));$('#nationalDayAvatarPreview').src=avatar;$('#nationalDayDayCount').textContent=Math.min(s.qualified.length,4)+' / 4 天';$('#nationalDayKnowledgeCount').textContent=Math.min(Number(d.knowledgeBlanks)||0,20)+' / 20 空';$('#nationalDayMixedCount').textContent=Math.min(Number(d.mixedRounds)||0,5)+' / 5 局';$('#nationalDaySecretCount').textContent=Math.min(s.secretDays.length,4)+' / 4 天';$('#nationalDayDayBar').style.width=Math.min(100,s.qualified.length/4*100)+'%';$('#nationalDayKnowledgeBar').style.width=Math.min(100,(Number(d.knowledgeBlanks)||0)/20*100)+'%';$('#nationalDayMixedBar').style.width=Math.min(100,(Number(d.mixedRounds)||0)/5*100)+'%';$('#nationalDaySecretBar').style.width=Math.min(100,s.secretDays.length/4*100)+'%';$('#nationalDayDaysTask').classList.toggle('done',s.qualified.length>=4);$('#nationalDayKnowledgeTask').classList.toggle('done',Number(d.knowledgeBlanks)>=20);$('#nationalDayMixedTask').classList.toggle('done',Number(d.mixedRounds)>=5);$('#nationalDaySecretTask').classList.toggle('done',s.secretDays.length>=4);const sb=$('#nationalDaySecretBtn');sb.disabled=!active||!!d.secretRoom||ev.unlocked;sb.textContent=before?'10月2日开启':after?'本期活动已结束':ev.unlocked?'头像框与冰箱贴资格已解锁':d.secretRoom?'✓ 今日神秘房间已完成':'去神秘房间做挑战题';sb.onclick=()=>go('daily');const eb=$('#nationalDayEquipBtn');eb.disabled=!ev.unlocked;eb.classList.toggle('on',!!ev.equipped);eb.textContent=!ev.unlocked?'累计 4 天后解锁':ev.equipped?'已佩戴 · 点击摘下':'佩戴国庆头像框';eb.onclick=toggleNationalDayFrame;if(before)$('#nationalDayStatus').textContent='10月2日开启，10月8日截止。活动期间累计 4 个“20 空 + 5 局”训练达标日，并累计完成 4 天神秘房间；两类日期不要求重合。';else if(after&&!ev.unlocked)$('#nationalDayStatus').textContent='本期国庆活动已于10月8日结束；10月9日起不再累计新的任务记录。';else if(ev.unlocked)$('#nationalDayStatus').textContent='✓ 国庆限定头像框已永久收藏；实体主题冰箱贴领取资格已记录。可向老师出示此页面领取。';else $('#nationalDayStatus').textContent='训练达标 '+Math.min(s.qualified.length,4)+'/4 天；神秘房间 '+Math.min(s.secretDays.length,4)+'/4 天。两项都达到 4 天即可解锁，日期不要求重合，也不要求连续。';$('#nationalDayDateList').textContent='历史累计（换天不清零）｜训练达标：'+(s.qualified.length?s.qualified.map(k=>k.slice(5).replace('-','/')).join('、'):'—')+' ｜ 神秘房间：'+(s.secretDays.length?s.secretDays.map(k=>k.slice(5).replace('-','/')).join('、'):'—');applyNationalDayFrameUI(p);renderNationalDayHome(p)}
+  function renderNationalDayEvent(p){
+    if(!p)return;
+    const s=nationalDayProgress(p);
+    $('#nationalDayStatus').textContent=(s.ev.unlocked?'已获得':'未获得')+' · 训练 '+s.qualified.length+' 天 · 神秘房间 '+s.secretDays.length+' 天'+(s.ev.physicalRewardEligible?' · 已获实体冰箱贴领取资格':'');
+    $('#nationalDayDateList').textContent=[s.qualified.length?'训练日 '+s.qualified.join('、'):'',s.secretDays.length?'挑战日 '+s.secretDays.join('、'):''].filter(Boolean).join(' · ');
+  }
   function autumnBreakState(p){return window.RatioAutumnBreak.merge(p?.economy?.events?.autumnBreak2026)}
   function renderAutumnBreak(p){
-    const now=Date.now(),event=autumnBreakState(p),A=window.RatioAutumnBreak;
-    const progress=`D1 ${event.runs.D1.length}/10 · D2 ${event.runs.D2.length}/10`;
-    $('#autumnHome').hidden=!A.active(now);
-    $('#autumnGrowth').hidden=now<A.start||(!A.active(now)&&!A.hasProgress(event));
-    $('#autumnHomeStatus').textContent=$('#autumnGrowthStatus').textContent=!p?'登录学生账号后开始累计':event.unlocked?progress+' · 南瓜头像框已永久解锁':progress+(now>=A.end?' · 活动已结束':'');
-    const button=$('#autumnEquip');button.hidden=!event.unlocked;
-    button.textContent=equippedFestival(p)==='autumn'?'摘下南瓜头像框':'佩戴南瓜头像框';
-    button.onclick=()=>window.RatioProfileBridge.toggleFrameById('autumnbreak2026');
+    if(!p)return;
+    const event=autumnBreakState(p);
+    $('#autumnGrowthStatus').textContent=(event.unlocked?'已获得':'未获得')+' · D1 '+event.runs.D1.length+'/10 · D2 '+event.runs.D2.length+'/10';
+
   }
   function reconcileFestivalRewards(p){if(!p)return false;let changed=false;try{if(midAutumnEvaluate(p))changed=true}catch(e){}try{if(nationalDayEvaluate(p))changed=true}catch(e){}return changed}
   function normalizeArithmeticSignature(signature){const parts=signature.split('|');if(!RationalEngine.STAGES[parts[0]]?.allowBrackets)parts[3]='0';return parts.join('|');}

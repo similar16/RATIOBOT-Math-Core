@@ -12,7 +12,6 @@ for(const script of w.document.scripts){if(script.src&&!/(review-(engine|ui)|dai
 const t=w.__test;assert.ok(t,'main closure reaches initialization');
 assert.match(html,/midautumn-frame-2026-clear(?:\.png\?v=20260926-clear|\.[a-f0-9]{12}\.webp)/,'Mid-Autumn uses clear original PNG');
 assert.match(html,/data-src="assets\/teacher-avatar-fixed(?:\.png|\.[a-f0-9]{12}\.webp)"/,'teacher original is deferred until teacher mode');
-assert.match(html,/reward-frame[^>]+data-src="assets\/midautumn-frame-2026-clear(?:\.png\?v=20260926-clear|\.[a-f0-9]{12}\.webp)"[^>]+loading="lazy"/,'large event frame is deferred and lazy-loaded');
 assert.match(html,/MID_AUTUMN_MIXED_STAGES=new Set\(\['supermixed'\]\)/,'Mid-Autumn only counts five-operation supermixed rounds');
 assert.doesNotMatch(html,/神秘房间[^<\n]{0,40}补充题/,'Mid-Autumn Secret Room wording uses 挑战题');
 assert.match(html,/NATIONAL_DAY_2026_START='2026-10-02'/,'National Day starts on Oct 2');
@@ -24,15 +23,12 @@ assert.match(html,/NATIONAL_DAY_2026_MIXED=5/,'National Day requires five full m
 assert.match(html,/frame:nationalday2026/,'National Day frame syncs through the public avatar key');
 assert.match(html,/national-day-frame-2026(?:\.png|\.[a-f0-9]{12}\.webp)/,'Original National Day frame artwork is wired into the UI');
 assert.doesNotMatch(html,/national-day-frame-2026\.svg/,'Simplified National Day frame is not used by the UI');
-assert.match(html,/id="nationalDayHomeBanner"/,'current National Day home banner remains');
 assert.match(html,/id="nationalDayEvent"/,'current National Day event remains');
 assert.doesNotMatch(html,/id="nationalHomeBanner"/,'legacy duplicate National Day home banner is removed');
 assert.doesNotMatch(html,/id="nationalEvent"/,'legacy duplicate National Day event is removed');
-assert.match(html,/secretRoomEligible=!!s\.pair\|\|!!ev\.unlocked/,'Mid-Autumn UI only marks Secret Room satisfied when it overlaps the qualifying consecutive pair');
 assert.match(html,/s\.qualified\.length>=NATIONAL_DAY_2026_REQUIRED_DAYS&&s\.secretDays\.length>=NATIONAL_DAY_2026_REQUIRED_DAYS/,'National Day unlock requires four training days plus four Secret Room days');
 assert.doesNotMatch(html,/Number\(d\.mixedRounds\)>=NATIONAL_DAY_2026_MIXED&&!!d\.secretRoom/,'National Day training-qualified days no longer require Secret Room on the same dates');
 assert.match(html,/function reconcileFestivalRewards\(p\)/,'Festival rewards are re-evaluated on every profile save');
-assert.match(html,/历史累计（换天不清零）/,'National Day history display explicitly persists across dates');
 assert.match(html,/function applyTeacherTestNationalDay\(p\)/,'teacher test account has a deterministic National Day completion seed');
 assert.doesNotMatch(html,/d\.secretRoom=true;recordNationalDaySecretRoom\(\);const unlocked=midAutumnEvaluate/,'Mid-Autumn Secret Room completion must not stamp National Day current date');
 
@@ -299,17 +295,13 @@ function xpAt(lv){let n=0;for(let i=1;i<lv;i++)n+=260+(i-1)*85;return n;}
  await t.cloudLoadStudentData('TEST','1');
  assert.equal(w.RatioProfileBridge.frameState().autumn.equipped,true,'a fresh device restores an autumn-only account');
  delete fixture.profiles;delete fixture.progress_snapshots;
- const dateNow=w.Date.now;
- try{
-  w.Date.now=()=>autumn.start;
-  t.refreshPlayerUI();
-  assert.equal(w.document.querySelector('#autumnHome').hidden,false);
-  assert.match(w.document.querySelector('#autumnHomeStatus').textContent,/D1 10\/10 · D2 10\/10/);
-  w.Date.now=()=>autumn.end;
-  t.refreshPlayerUI();
-  assert.equal(w.document.querySelector('#autumnHome').hidden,true);
-  assert.equal(w.document.querySelector('#autumnGrowth').hidden,false);
- }finally{w.Date.now=dateNow;}
+ t.refreshPlayerUI();t.renderGrowth();
+ const archive=w.document.querySelector('#growth #limitedTaskArchive');
+ assert.equal(archive.open,false);
+ assert.equal(w.document.querySelector('#home #autumnHome, #home #nationalDayHomeBanner, #home #midAutumnHomeBanner'),null);
+ for(const id of ['autumnGrowth','midAutumnEvent','nationalDayEvent','equationWeekArchive'])assert.ok(archive.querySelector('#'+id));
+ assert.match(archive.querySelector('#autumnGrowthStatus').textContent,/已获得 · D1 10\/10 · D2 10\/10/);
+ assert.equal(archive.querySelector('[data-go=specialPractice], [data-go=daily]'),null);
  console.log('PASS autumn window, D1/D2 thresholds, duplicate and cap, unlock, equip and cloud-only restore');
  student();await w.document.querySelector('#logoutBtn').onclick();assert.equal(t.currentProfile(),null);assert.equal(t.cloudState.user,null);assert.equal(w.document.querySelector('#ringsFrame').getAttribute('src'),'about:blank');
  console.log('PASS logout clears current identity and old game frame');
