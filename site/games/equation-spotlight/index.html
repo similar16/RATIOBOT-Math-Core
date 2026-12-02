@@ -273,7 +273,7 @@ with Reserved Font Name KaTeX_Size4.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license available with a FAQ at:
-http://scripts.sil.org/OFL</script><style>.mode-pk{min-height:42px;background:var(--pink);box-shadow:2px 3px 0 var(--ink)}.nav{flex-wrap:wrap;justify-content:flex-end}</style></head><body><style>
+http://scripts.sil.org/OFL</script><style>.mode-pk{min-height:42px;background:var(--pink);box-shadow:2px 3px 0 var(--ink)}.nav{flex-wrap:wrap;justify-content:flex-end}</style><style>.draw{background:#eff7f5;color:#254d50;border:1px solid #b8d6d1;border-radius:14px;padding:10px 14px;margin:8px 0}.draw summary{cursor:pointer;font-weight:700}.draw label,.draw output{display:block;margin:8px 0}.draw output{font-size:1.2rem;font-weight:700}.draw button{margin:3px}#pkSetup{max-height:80dvh;overflow:auto}</style><style>.problem-head .state.retry,.problem-head .state.passed{font-size:clamp(14px,1.3vw,20px);font-weight:750;padding:7px 10px;border-radius:7px}.state.retry{background:#fce2da;color:#802f25}.state.passed{background:#d9efe8;color:#19594b}</style></head><body><style>
 #pkLayer{box-sizing:border-box;width:min(580px,94vw);max-height:92vh;overflow:auto;padding:0;border:2.5px solid var(--ink);border-radius:18px;background:var(--paper);color:var(--ink);box-shadow:4px 5px 0 #30324724}#pkLayer::backdrop{background:#38384842}.pk-head{padding:15px 20px;border-bottom:2px solid var(--ink);background:linear-gradient(105deg,var(--cyan),var(--paper) 53%,var(--pink));display:flex;gap:10px;align-items:center}.pk-body{padding:20px;display:grid;gap:15px}.pk-teams,.pk-versus{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pk-teams label{display:grid;gap:6px;padding:10px;background:var(--cyan);border:2px solid var(--ink);border-radius:11px}.pk-teams label+label{background:var(--pink)}.pk-body input:not([type=range]),.pk-body select{font:inherit;width:100%;min-width:0;border:1.5px solid var(--ink);border-radius:7px;padding:6px;background:var(--paper);color:var(--ink)}.pk-body input[type=range]{width:100%;accent-color:var(--ink)}.pk-row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.pk-body small{color:var(--muted)}.pk-rest{text-align:center}.pk-rest .bot{margin:auto}.pk-rest .bot i{height:2px}.pk-rest output{font:bold clamp(36px,7vw,64px)/1.1 KaTeX_Main,serif}.pk-rest progress{appearance:none;-webkit-appearance:none;width:70%;height:14px;margin:auto;overflow:hidden;border:2px solid var(--ink);border-radius:9px;background:var(--paper);accent-color:var(--yellow);box-shadow:0 2px 0 var(--ink)}
 .pk-rest progress::-webkit-progress-bar{background:var(--paper)}
 .pk-rest progress::-webkit-progress-value{background:var(--yellow)}
@@ -295,7 +295,7 @@ http://scripts.sil.org/OFL</script><style>.mode-pk{min-height:42px;background:va
 @media(max-height:480px){.pk-sleep .pk-rest{gap:6px;padding:8px}.pk-sleep .pk-rest .bot{display:none}.pk-sleep .pk-rest output{font-size:42px}}
 </style>
 <dialog id="pkLayer" aria-labelledby="pkHeading"><div class="pk-head"><h2 id="pkHeading">开场设置</h2></div>
-<section id="pkSetup" class="pk-body" aria-label="开场设置"><div class="pk-teams"><label>左队名称<input id="pkLeft" maxlength="10" placeholder="青岚队"></label><label>右队名称<input id="pkRight" maxlength="10" placeholder="珊瑚队"></label></div><label>全场音量上限　<b id="pkCapText">65</b> dB<input id="pkCap" type="range" min="40" max="90" value="65"></label><label>音量来源<select id="pkMode"><option value="mic">教室麦克风</option><option value="demo">模拟音量</option><option value="off">关闭音量控制</option></select></label><small>麦克风读数为设备估算值。超过上限即休眠，低于上限 3 dB 或更多并保持 1.2 秒后恢复。</small><p id="pkError" role="status"></p><div class="pk-row"><button type="button" id="pkCancel">取消</button><button type="button" class="primary" id="pkGo">开始对决</button></div></section>
+<section id="pkSetup" class="pk-body" aria-label="开场设置"><div class="pk-teams"><label>左队名称<input id="pkLeft" maxlength="10" placeholder="青岚队"></label><label>右队名称<input id="pkRight" maxlength="10" placeholder="珊瑚队"></label></div><details class="draw"><summary>随机抽学号</summary><label>候选学号<input id="roster" value="1–45" placeholder="例如 1、7、12–20"></label><button type="button" id="pick">随机抽一位</button> <button type="button" id="resetDraw">重新开始</button><output id="picked" aria-live="polite">本轮每个学号只抽一次</output></details><label>全场音量上限　<b id="pkCapText">65</b> dB<input id="pkCap" type="range" min="40" max="90" value="65"></label><label>音量来源<select id="pkMode"><option value="mic">教室麦克风</option><option value="demo">模拟音量</option><option value="off">关闭音量控制</option></select></label><small>麦克风读数为设备估算值。超过上限即休眠，低于上限 3 dB 或更多并保持 1.2 秒后恢复。</small><p id="pkError" role="status"></p><div class="pk-row"><button type="button" id="pkCancel">取消</button><button type="button" class="primary" id="pkGo">开始对决</button></div></section>
 <div id="pkIntro" class="pk-versus" hidden><article class="lane left"><div class="lanehead"><strong></strong></div><p>2x + 3 = 11</p></article><b class="pk-vs">VS</b><article class="lane right"><div class="lanehead"><strong></strong></div><p>3x − 4 = 8</p></article></div>
 <div class="pk-body pk-rest" id="pkRest" hidden><span class="bot" aria-hidden="true"><i></i><i></i></span><output id="pkReading"></output><p id="pkTip"></p><progress id="pkProgress" max="1200" value="0" aria-label="安静恢复进度"></progress><button id="pkAdjust">调整设置</button></div><label class="pk-body" id="pkSimBox" hidden>模拟音量<input id="pkSim" type="range" min="20" max="100" value="48"></label></dialog>
 
@@ -899,8 +899,10 @@ function laneView(side) {
  const remaining=mistakeLimit-lane.mistakes;
  const stopped=remaining===0;
  const practice=!solo && game.lanes[1-side].mistakes >= mistakeLimit;
- const message=stopped?'机会已用完，比分已锁定。':practice?'续答练习 · 比分已锁定':attempt?'请再对照上下两行，本题还可作答 1 次。':
-  record.reserve?'上一题错满两次，已换同难度题。':lane.passed?'已过 '+lane.passed+' 关。':'从原方程往下核对。';
+ const message=(stopped?'✕ 本队机会已用完，停止作答':attempt?'✕ 点错了 · 留在本题，再试一次':
+  record.reserve?'↻ 本题两次点错 · 已换同关备用题':
+  lane.passed?'✓ 找对了 · 已过第 '+lane.passed+' 关':'从原方程往下核对。')+
+  (practice&&!stopped?' · 续答不计分':'');
  const original=eqRow(q.original,'原式','source');
  const rows=q.steps.map((f,step)=>eqRow(f,step+1,'working',info=>{
   const tried=record.picks.some(p=>p.step===step&&p.token===info.token);
@@ -914,7 +916,7 @@ function laneView(side) {
   '</span><strong>'+COLOR[side]+'</strong></div><div class="lane-totals"><span class="chances '+(remaining<=2?'low':'')+'">剩余机会 <b>'+remaining+'</b> / 5</span>'+
   '<span class="clears">已过 '+lane.passed+' / 10</span>'+(solo?'<div class="points"><b>'+raceScore(lane)+'</b> 分</div>':'')+'</div></div>'+
   '<div class="content">'+progressStrip(lane.passed)+'<div class="problem-head"><b>'+labelFor(record)+'</b>'+
-  '<span class="state '+(attempt||record.reserve?'retry':'')+'" role="status">'+message+'</span></div>'+
+  '<span class="state '+(stopped||attempt||record.reserve?'retry':lane.passed?'passed':'')+'" role="status">'+message+'</span></div>'+
   sheet(original+rows)+'</div>';
 }
 function finishPage() {
@@ -1034,18 +1036,37 @@ async function action(a){
  if(a.startsWith('copy')){const id=Number(a.slice(-1));try{await navigator.clipboard.writeText(seatLink(id));notify('已复制'+SIDE[id]+'链接')}catch{const f=$('#link'+id);f.select();notify('已选中链接，可手动复制。')}return}
  if(a.startsWith('open'))window.open(seatLink(Number(a.slice(-1))),'_blank','noopener');
 }
+const pickTimes=[-Infinity,-Infinity];
 function pick(data) {
  if(pkLocked())return;
  const side=Number(data.side),question=Number(data.question),attempt=Number(data.attempt);
  if(!game||netMsg||game.finish!==null||data.game!==game.id||game.lanes[side].mistakes>=mistakeLimit)return;
  const current=game.lanes[side].questions;
  if(question!==current.length-1||attempt!==current[question].picks.length)return;
+ if(performance.now()-pickTimes[side]<320)return;
+ pickTimes[side]=performance.now();
  move('pick',{side,question,attempt,step:Number(data.step),token:Number(data.token)});
 }
 // Handle secondary touch contacts too, since some touchscreens emit click only for the first finger.
+function nearbyPick(e){
+ const direct=e.target.closest('[data-act="pick"]');
+ const cell=e.target.closest('.lane .working .tex-cell');
+ if(!cell||direct)return direct;
+ let best=null, distance=Infinity, second=Infinity;
+ for(const el of cell.querySelectorAll('[data-act="pick"]')){
+  const r=el.getBoundingClientRect();
+  const d=Math.hypot(Math.max(r.left-e.clientX,0,e.clientX-r.right),Math.max(r.top-e.clientY,0,e.clientY-r.bottom));
+  if(d<distance){second=distance;distance=d;best=el}else second=Math.min(second,d);
+ }
+ if(distance>(e.pointerType==='touch'?10:6)||second-distance<2)return null;
+ if(!best||!game)return null;
+ const {side,question,step,token}=best.dataset;
+ const q=card(game,game.lanes[side].questions[question],Number(side));
+ return hitsError(q,Number(step),Number(token))?best:null;
+}
 let lastTouch=0;
 document.addEventListener('pointerdown',e=>{
- const button=e.target.closest('[data-act="pick"]');
+ const button=nearbyPick(e);
  if(e.pointerType==='touch'&&button&&!button.disabled)activeTouches.set(e.pointerId,{x:e.clientX,y:e.clientY,data:{...button.dataset}});
 });
 document.addEventListener('pointerup',e=>{
@@ -1055,7 +1076,7 @@ document.addEventListener('pointerup',e=>{
 });
 document.addEventListener('pointercancel',e=>activeTouches.delete(e.pointerId));
 document.addEventListener('click',e=>{
- const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
+ const b=e.target.closest('[data-act]')||nearbyPick(e);if(!b||b.disabled)return;
  if(b.dataset.act==='pick'){
   if(e.pointerType==='touch'||(e.detail>0&&!e.pointerType&&Date.now()-lastTouch<450))return;
   pick(b.dataset);
@@ -1216,4 +1237,25 @@ pkNames(pkDefaults);
 if(solo){SIDE[0]='我的挑战';COLOR[0]='单人挑战'}
 if(!solo&&seat===null&&!inCover()&&game?.finish===null)pkSetup();
 paint();if(seat!==null&&!room)hello();if(room)refresh();setInterval(pulse,200);
+</script><script>
+(()=>{
+const roster=document.getElementById('roster'), output=document.getElementById('picked');
+let drawn=new Set();
+function reset(){drawn.clear();output.textContent='本轮每个学号只抽一次'}
+roster.addEventListener('input',reset);
+document.getElementById('resetDraw').onclick=reset;
+document.getElementById('pick').onclick=()=>{
+ const pool=new Set();
+ for(const token of roster.value.normalize('NFKC').trim().split(/[、,;；\s]+/)){
+  const m=/^(\d+)(?:[-–—~至](\d+))?$/.exec(token);
+  const a=m&&Number(m[1]), b=m&&Number(m[2]||m[1]);
+  if(!m||a<1||b>45||a>b){output.textContent='请输入 1–45 内的学号，例如 2、7、12–18';return}
+  for(let n=a;n<=b;n++)pool.add(n);
+ }
+ const remaining=[...pool].filter(n=>!drawn.has(n));
+ if(!remaining.length){output.textContent='本轮已抽完，点击「重新开始」可再抽一轮';return}
+ const n=remaining[Math.floor(Math.random()*remaining.length)];
+ drawn.add(n);output.textContent=n+' 号　·　剩余 '+(remaining.length-1)+' 人';
+};
+})();
 </script></body></html>
