@@ -131,7 +131,7 @@ function ensurePageImageMarkers(raw,p){
 }
 function viewContent(p,el,showAnswer=false){
  if(!el)return;
- if(p?.sourceKind==='geo-play'&&Number.isInteger(p.geo)){
+ if(['geo-play','geo-course'].includes(p?.sourceKind)&&Number.isInteger(p.geo)){
  el.replaceChildren();if(p.body){const intro=document.createElement('p');intro.textContent=p.body;el.append(intro)}const f=document.createElement('iframe');f.title=p.title;f.style.cssText='width:100%;height:min(78vh,850px);min-height:410px;border:0';
  f.onload=()=>{const d=f.contentDocument;if(!d)return;
  function seek(key){let n=d.body;for(const i of key.split('.'))n=n?.childNodes[Number(i)];return n}
@@ -139,7 +139,7 @@ function viewContent(p,el,showAnswer=false){
  if(role==='teacher'){const edit=document.createElement('button');edit.type='button';edit.textContent='修改互动课件文字';el.prepend(edit);edit.onclick=()=>{
  const dialog=document.createElement('dialog');dialog.style.cssText='width:min(720px,92vw);max-height:80vh;overflow:auto';const close=document.createElement('button');close.textContent='完成';close.onclick=()=>dialog.close();dialog.append(close);
  const w=d.createTreeWalker(d.body,4);while(w.nextNode()){const n=w.currentNode,par=n.parentElement;if(!par||!par.getClientRects().length||par.closest('style,script,canvas,select,math')||!n.textContent.trim())continue;let x=n,k=[];while(x!==d.body){k.unshift(Array.prototype.indexOf.call(x.parentNode.childNodes,x));x=x.parentNode}const key=k.join('.'),field=document.createElement('textarea');field.value=n.nodeValue;field.style.cssText='display:block;width:100%;margin:7px 0';field.oninput=()=>{n.nodeValue=field.value;(p.geoEdits??={})[key]=field.value;mark()};dialog.append(field)}document.body.append(dialog);dialog.onclose=()=>dialog.remove();dialog.showModal()}}
- };f.src='./geometry6/module.html?lesson='+p.geo;el.append(f);return}
+ };f.src='./geometry6/'+(p.sourceKind==='geo-course'?'course':'module')+'.html?lesson='+p.geo;el.append(f);return}
  if(p?.sourceKind==='geo-fold'&&role==='viewer'){const detail=document.createElement('details'),sum=document.createElement('summary'),inner=document.createElement('div');sum.textContent=p.title||'展开';detail.append(sum,inner);el.replaceChildren(detail);el=inner}
  if(p.geoLabels?.length&&p.images?.[0]){
  const box=document.createElement('div');box.style.cssText='position:relative;container-type:inline-size;max-width:100%;margin:.7em 0';const im=document.createElement('img');im.src=p.images[0];im.style.cssText='width:100%;display:block';box.append(im);
@@ -235,7 +235,7 @@ async function loadCatalog(){
 const geoTitles=["6.1.1 直线、射线、线段的概念", "6.1.2 线段的长短", "6.2.1 角的概念与度量", "6.2.2 补角、余角", "6.2.3 角的大小比较", "6.3.1 对顶角", "6.3.2 垂直", "6.3.3 垂线段", "6.4.1 平行线的概念", "6.4.2 平行线的判定（含6.4.3）", "6.4.4 平行线的性质", "6.5 多边形", "小结与思考"];let geoChoice=0;
 function sourceToolbar(){
  const options=catalog.length?catalog.map(x=>'<option value="'+esc(x.lesson_key)+'" '+(selectedLessonKey===x.lesson_key?'selected':'')+'>'+esc(x.title)+'（P'+Number(x.first_page)+'–'+Number(x.last_page)+'）</option>').join(''):'<option value="">尚未导入教材课时资源</option>';
- return '<div class="geo-toolbar"><strong>第6章 · 平面图形的初步认识</strong> <select aria-label="本次课时" id="geoChoice">'+geoTitles.map((t,i)=>'<option value="'+i+'" '+(i===geoChoice?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select> <button class="smol primary" data-act="geoImport">加入本课草稿</button></div><div class="curriculum-toolbar">'+
+ return '<div class="geo-toolbar"><strong>第6章 · 平面图形的初步认识</strong> <select aria-label="本次课时" id="geoChoice">'+geoTitles.map((t,i)=>'<option value="'+i+'" '+(i===geoChoice?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select> <button class="smol primary" data-act="geoImport">加入本课草稿</button> <a class="linkbtn smol" href="./geometry6/course.html" target="_blank" rel="noopener">预览全章 · 板书与科普</a></div><div class="curriculum-toolbar">'+
  '<strong>教材课时资源库</strong>'+
  '<select id="curriculumLesson" aria-label="选择教材课时" '+(!catalog.length?'disabled':'')+'>'+options+'</select>'+
  '<button class="smol primary" data-act="applyCurriculum" '+(!catalog.length?'disabled':'')+'>填入当天课件</button>'+
@@ -683,7 +683,7 @@ if(!draft)return;
 if(dirty){const ok=await saveDraft();if(!ok)return;}
 const sections=blankSections();let total=0;
 for(const s of STAGES){for(const p of draft.sections[s.id]){
-if((!p.body.trim()&&!p.images.length&&p.sourceKind!=='geo-play')||p.hidden===true)continue;
+if((!p.body.trim()&&!p.images.length&&!['geo-play','geo-course'].includes(p.sourceKind))||p.hidden===true)continue;
 sections[s.id].push(safePage(p));total++;
 }}
 if(!total){note('请至少填写一道题后再发布。',true);return;}
@@ -740,6 +740,7 @@ const act=button.dataset.act;
 if(act==='geoImport'&&role==='teacher'&&draft){
  const i=Number($('#geoChoice').value);geoChoice=i;button.disabled=true;
  try{const r=await fetch('./geometry6/'+i+'.json');if(!r.ok)throw Error('课时资源未能加载');const data=await r.json();
+ for(const item of data)if(item.sourceKind==='geo-play'){item.sourceKind='geo-course';item.title=i===12?'互动课件 · 莫尔工坊、书签与全章快测':'互动课件 · 实验与数学科普'}
  const owned=p=>/^geometry6-/.test(p.id);let old=Object.values(draft.sections).flat().filter(owned);
  if(old.length&&!confirm('替换当天草稿中已加入的第6章课时及其修改？其他自编题目会保留。'))return;
  const sections={};for(const s of STAGES){const list=draft.sections[s.id].filter(p=>!owned(p));const add=data.flatMap((p,j)=>p.stage===s.id?[safePage({...p,id:'geometry6-'+i+'-'+j})]:[]);if(list.length+add.length>50)throw Error('环节页数超过50页，请先整理草稿');sections[s.id]=list.concat(add)}
