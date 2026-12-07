@@ -1,0 +1,1961 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>数屿 · 第六章《平面图形的初步认识》1:1真方格探索与科普实验室</title>
+  <style>
+    :root {
+      --bg-canvas: #F5F3EE;
+      --bg-card: #FFFFFF;
+      --bg-soft: #EFECE5;
+      --ink-dark: #1F2D3D;
+      --ink-body: #334155;
+      --ink-muted: #64748B;
+      --yellow: #F5D66F;
+      --yellow-soft: #FDF6DB;
+      --coral: #EB8078;
+      --coral-soft: #FCECEB;
+      --blue: #69AFC8;
+      --blue-deep: #3B82A0;
+      --blue-soft: #EBF5F9;
+      --green: #3D9970;
+      --green-soft: #EBF7F1;
+      --border: #DFDCD4;
+      --shadow: 0 6px 20px rgba(31, 45, 61, 0.06);
+      --r-lg: 18px;
+      --r-md: 12px;
+      --r-sm: 8px;
+      --ff-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      --ff-math: "Times New Roman", Georgia, serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg-canvas); color: var(--ink-dark); font-family: var(--ff-sans); line-height: 1.62; -webkit-font-smoothing: antialiased; }
+    math { font-family: math, "Latin Modern Math", "STIX Two Math", "Cambria Math", "Times New Roman", serif; font-size: 1.06em; }
+    .math { font-family: math, "Latin Modern Math", "STIX Two Math", "Cambria Math", "Times New Roman", serif; font-style: italic; font-weight: 400; font-size: 1.05em; padding: 0 1.5px; }
+    .math-op { font-family: math, "Latin Modern Math", "STIX Two Math", "Cambria Math", "Times New Roman", serif; font-style: normal; font-weight: 400; padding: 0 2px; }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: var(--ink-dark); color: #FFFFFF;
+      padding: 10px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      box-shadow: 0 4px 16px rgba(31, 45, 61, 0.14);
+    }
+    .brand { display: flex; align-items: center; gap: 9px; }
+    .brand-title { font-size: 15.5px; font-weight: 700; }
+    .brand-badge { font-size: 11.5px; font-weight: 600; color: var(--ink-dark); background: var(--yellow); padding: 2px 8px; border-radius: 999px; }
+
+    .nav-tabs { display: flex; gap: 5px; flex-wrap: wrap; }
+    .nav-tab {
+      background: rgba(255, 255, 255, 0.09); color: rgba(255, 255, 255, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 999px;
+      padding: 5px 12px; font-size: 13px; font-weight: 500; cursor: pointer;
+      transition: all 0.16s ease; font-family: var(--ff-sans);
+    }
+    .nav-tab:hover { background: rgba(255, 255, 255, 0.18); color: #FFFFFF; }
+    .nav-tab.active { background: var(--yellow); color: var(--ink-dark); border-color: var(--yellow); font-weight: 700; }
+
+    .tool-actions { display: flex; align-items: center; gap: 7px; }
+    .tool-btn {
+      background: rgba(255, 255, 255, 0.12); color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.18); border-radius: var(--r-sm);
+      padding: 5px 10px; font-size: 12.5px; cursor: pointer; font-family: var(--ff-sans);
+    }
+    .tool-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .tool-btn.active { background: var(--blue); border-color: var(--blue); }
+
+    .main { max-width: 1140px; margin: 0 auto; padding: 18px 20px 64px; }
+    .section-view { display: none; animation: fadeIn 0.2s ease; }
+    .section-view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Stepper Bar */
+    .stepper-bar {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--r-lg);
+      padding: 11px 16px; margin-bottom: 16px; box-shadow: var(--shadow);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .stepper-steps { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .step-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--bg-canvas); color: var(--ink-body);
+      border: 1px solid var(--border); border-radius: 999px;
+      padding: 5px 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+      font-family: var(--ff-sans); transition: all 0.15s;
+    }
+    .step-pill:hover { border-color: var(--blue); }
+    .step-pill.active { background: var(--ink-dark); color: var(--yellow); border-color: var(--ink-dark); }
+    .step-pill.done { background: var(--green-soft); color: #246A4B; border-color: #9AD5B9; }
+    .step-pill.sci-pill { border-style: dashed; border-color: var(--blue-deep); color: var(--blue-deep); }
+    .step-pill.sci-pill.active { background: var(--blue-deep); color: #FFFFFF; border-style: solid; }
+    .step-num {
+      width: 19px; height: 19px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+      font-size: 11.5px; font-weight: 700; background: rgba(0,0,0,0.08);
+    }
+    .step-pill.active .step-num { background: var(--yellow); color: var(--ink-dark); }
+    .step-pill.sci-pill.active .step-num { background: #FFFFFF; color: var(--blue-deep); }
+    .step-pill.done .step-num { background: var(--green); color: #FFFFFF; }
+    .step-nav-btns { display: flex; gap: 7px; align-items: center; }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--bg-card); border-radius: var(--r-lg); padding: 20px 24px;
+      box-shadow: var(--shadow); border: 1px solid var(--border); margin-bottom: 16px;
+    }
+    .card-title {
+      font-size: 17.5px; font-weight: 800; margin: 0 0 10px; color: var(--ink-dark);
+      display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
+    }
+    .pill-tag { font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: var(--blue-soft); color: var(--blue-deep); }
+    .pill-tag.yellow { background: var(--yellow-soft); color: #8A6500; }
+    .pill-tag.coral { background: var(--coral-soft); color: #B43C34; }
+    .pill-tag.green { background: var(--green-soft); color: #246A4B; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    @media (max-width: 780px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .sub-panel { display: none; }
+    .sub-panel.active { display: block; animation: fadeIn 0.2s ease; }
+
+    /* TRUE 1:1 UNCOMPRESSED CANVAS WRAPPER */
+    .canvas-stage {
+      background: var(--bg-canvas); border: 1px solid var(--border); border-radius: var(--r-md);
+      padding: 12px; margin-bottom: 12px; display: flex; flex-direction: column; align-items: center;
+    }
+    .true-canvas {
+      display: block; max-width: 100%; height: auto !important;
+      background: #FFFFFF; border: 1.5px solid var(--ink-dark); border-radius: var(--r-sm);
+      cursor: crosshair; touch-action: none;
+    }
+
+    /* Standalone Pop-Science Page Styling (Full Illustrated Version) */
+    .portrait-card {
+      display: flex; gap: 18px; align-items: center;
+      background: var(--bg-canvas); border: 1px solid var(--border);
+      border-radius: var(--r-md); padding: 14px 18px; margin: 12px 0 16px;
+    }
+    @media (max-width: 600px) { .portrait-card { flex-direction: column; text-align: center; } }
+    .portrait-img {
+      width: 96px; height: 96px; border-radius: 50%; object-fit: cover;
+      border: 2.5px solid var(--blue-deep); flex-shrink: 0; background: #FFFFFF;
+    }
+    .portrait-name { font-size: 15.5px; font-weight: 800; color: var(--ink-dark); margin-bottom: 4px; }
+    .portrait-bio { font-size: 13.5px; color: var(--ink-body); margin: 0; }
+
+    .sci-figure {
+      margin: 14px 0; padding: 12px; background: #FAF9F5;
+      border: 1px solid var(--border); border-radius: var(--r-md);
+    }
+    .sci-figure svg { width: 100%; max-width: 660px; height: auto; display: block; margin: 0 auto; }
+    .sci-caption { font-size: 12.5px; color: var(--ink-muted); text-align: center; margin-top: 8px; }
+
+    .link-callout {
+      background: var(--blue-soft); border-left: 4px solid var(--blue-deep);
+      border-radius: 0 var(--r-sm) var(--r-sm) 0; padding: 12px 16px; margin-top: 14px; font-size: 14px;
+    }
+
+    /* Anti-Spoiler Reveal Box */
+    .reveal-box { margin-top: 12px; border-radius: var(--r-md); border: 1.5px dashed var(--blue); background: var(--blue-soft); padding: 11px 15px; }
+    .reveal-box.revealed { border-style: solid; border-color: var(--green); background: var(--green-soft); }
+    .reveal-content { display: none; margin-top: 8px; font-size: 14px; color: var(--ink-dark); }
+    .reveal-box.revealed .reveal-content { display: block; animation: fadeIn 0.2s ease; }
+
+    /* KPI & Stage */
+    .kpi-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+    @media (max-width: 640px) { .kpi-row { grid-template-columns: 1fr; } }
+    .kpi-box { background: var(--bg-canvas); border-radius: var(--r-md); padding: 10px 14px; border: 1px solid var(--border); }
+    .kpi-label { font-size: 12px; color: var(--ink-muted); margin-bottom: 2px; }
+    .kpi-val { font-size: 15.5px; font-weight: 700; color: var(--ink-dark); font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+
+    .stage-box { background: var(--bg-canvas); border-radius: var(--r-md); border: 1px solid var(--border); padding: 10px; margin-bottom: 12px; }
+    .stage-svg { width: 100%; max-width: 720px; height: auto; display: block; margin: 0 auto; user-select: none; }
+
+    /* Controls */
+    .ctrl-bar { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; background: var(--bg-soft); padding: 10px 14px; border-radius: var(--r-md); }
+    .chip-btn {
+      background: var(--bg-card); color: var(--ink-body); border: 1px solid var(--border);
+      border-radius: 999px; padding: 6px 13px; font-size: 13px; font-weight: 600;
+      cursor: pointer; font-family: var(--ff-sans); transition: all 0.15s;
+    }
+    .chip-btn:hover { border-color: var(--blue); }
+    .chip-btn.active { background: var(--blue); color: #FFFFFF; border-color: var(--blue); }
+    .act-btn {
+      background: var(--ink-dark); color: #FFFFFF; border: none; border-radius: var(--r-sm);
+      padding: 7px 13px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: var(--ff-sans);
+    }
+    .act-btn:hover { opacity: 0.9; }
+    .act-btn.primary { background: var(--yellow); color: var(--ink-dark); }
+    .act-btn.secondary { background: var(--bg-card); color: var(--ink-dark); border: 1px solid var(--border); }
+    .act-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .slider-wrap { display: flex; align-items: center; gap: 9px; flex: 1; min-width: 165px; }
+    .slider-wrap input[type="range"] { flex: 1; accent-color: var(--blue-deep); cursor: pointer; }
+    .slider-badge {
+      min-width: 56px; text-align: center; font-size: 12.5px; font-weight: 700;
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 999px;
+      padding: 3px 8px; font-variant-numeric: tabular-nums;
+    }
+
+    .feedback-bar { padding: 10px 14px; border-radius: var(--r-sm); font-size: 13.5px; font-weight: 600; margin-top: 10px; background: var(--bg-soft); color: var(--ink-body); }
+    .feedback-bar.ok { background: var(--green-soft); color: #1E5D3F; border: 1px solid #9AD5B9; }
+    .feedback-bar.err { background: var(--coral-soft); color: #A6332B; border: 1px solid #F2B5B0; }
+    .feedback-bar.hint { background: var(--yellow-soft); color: #7C5800; border: 1px solid #EAD07D; }
+
+    .codex-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .codex-slot { text-align: center; padding: 11px 8px; border-radius: var(--r-md); border: 1.5px dashed var(--border); background: var(--bg-canvas); }
+    .codex-slot.unlocked { border-style: solid; border-color: var(--green); background: var(--green-soft); }
+    .codex-num { font-size: 20px; font-weight: 800; color: var(--ink-muted); }
+    .codex-slot.unlocked .codex-num { color: #1E5D3F; }
+    .codex-lbl { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+
+    .choice-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .choice-btn {
+      background: var(--bg-card); border: 1.5px solid var(--border); border-radius: var(--r-sm);
+      padding: 7px 13px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: var(--ff-sans); color: var(--ink-dark);
+    }
+    .choice-btn:hover { border-color: var(--blue); }
+    .choice-btn.correct { background: var(--green-soft); border-color: var(--green); color: #1B5E3F; }
+    .choice-btn.wrong { background: var(--coral-soft); border-color: var(--coral); color: #A03028; }
+
+    .bug-card { background: var(--bg-canvas); border: 1.5px solid var(--border); border-radius: var(--r-md); padding: 12px 14px; margin-bottom: 10px; }
+    .bug-card.fixed { background: var(--green-soft); border-color: #9AD5B9; }
+
+    .qc-item { display: flex; align-items: flex-start; gap: 12px; padding: 10px 14px; background: var(--bg-canvas); border: 1px solid var(--border); border-radius: var(--r-md); margin-bottom: 9px; cursor: pointer; }
+    .qc-item.checked { background: var(--green-soft); border-color: #9AD5B9; }
+    .qc-item input[type="checkbox"] { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--green); }
+
+    .quiz-card { background: var(--bg-canvas); border: 1px solid var(--border); border-radius: var(--r-md); padding: 13px 16px; margin-bottom: 11px; }
+    .quiz-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+    @media (max-width: 600px) { .quiz-opts { grid-template-columns: 1fr; } }
+    .quiz-opt { text-align: left; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 8px 12px; font-size: 13px; cursor: pointer; font-family: var(--ff-sans); }
+    .quiz-opt:hover { border-color: var(--blue); }
+    .quiz-opt.correct { background: var(--green-soft); border-color: var(--green); color: #1B5E3F; font-weight: 700; }
+    .quiz-opt.wrong { background: var(--coral-soft); border-color: var(--coral); color: #A03028; }
+    .quiz-exp { display: none; margin-top: 8px; padding: 8px 12px; border-radius: var(--r-sm); background: var(--blue-soft); font-size: 13px; }
+    .quiz-exp.show { display: block; }
+
+    /* Drawer & Timer */
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(31, 45, 61, 0.4); z-index: 90; display: none; justify-content: flex-end; }
+    .drawer-backdrop.open { display: flex; }
+    .drawer { width: min(540px, 92vw); height: 100%; background: var(--bg-card); padding: 20px 22px; overflow-y: auto; box-shadow: -8px 0 30px rgba(0,0,0,0.15); }
+    .drawer-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .map-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .map-table th { background: var(--ink-dark); color: #FFFFFF; padding: 7px 8px; text-align: left; }
+    .map-table td { padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+
+    .timer-popover {
+      position: fixed; right: 20px; top: 64px; z-index: 80;
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--r-md);
+      box-shadow: 0 12px 28px rgba(31, 45, 61, 0.16); padding: 14px 16px; width: 250px; display: none;
+    }
+    .timer-popover.open { display: block; }
+    .timer-display { font-size: 32px; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; margin: 4px 0 10px; }
+    body.projection-mode .main { max-width: 1360px; }
+  </style>
+<style>:root{--bg-canvas:#eff2f3;--ink-dark:#20364a;--border:#cdd7de;--yellow:#f3cf51;--r-lg:12px}.topbar{background:#22384b;color:white;flex-wrap:wrap}.brand-title{color:white}.brand svg,.brand-badge,.nav-tabs{display:none!important}.brand-title{font-size:16px}.rbpick,.rbtabs button{font:inherit;border:1px solid #c1ced5;border-radius:7px;padding:7px 10px;background:#fff;color:#20364a}.rbpick{max-width:95vw}.rbtabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.rbtabs button{cursor:pointer}.rbtabs button[aria-pressed=true]{background:#f4d56a;border-color:#a48b39}.rbpaper{background:#fff;padding:clamp(12px,2vw,30px);border:1px solid var(--border);border-radius:12px;max-width:1100px;margin:auto}.rbpaper details{border-top:1px solid var(--border);padding:9px 0}.rbpaper summary{cursor:pointer;font-weight:650}.fac{container-type:inline-size;position:relative;margin:8px 0}.fac img{width:100%;display:block}.fac span{position:absolute;color:transparent;white-space:pre;line-height:1;user-select:text}.fac span::selection{background:#f1c23b66}.rbpaper h2{margin-top:0}.rbhide{display:none!important}</style></head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <svg width="40" height="24" viewBox="0 0 84 52" aria-hidden="true">
+        <circle cx="24" cy="26" r="14" fill="#EB8078" opacity="0.92"/>
+        <circle cx="60" cy="26" r="14" fill="#F5D66F"/>
+        <path d="M 10 26 C 10 10, 34 10, 42 26 C 50 42, 74 42, 74 26 C 74 10, 50 10, 42 26 C 34 42, 10 42, 10 26 Z"
+              fill="none" stroke="#69AFC8" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="66" cy="22" r="2.2" fill="#1F2D3D"/>
+      </svg>
+      <div class="brand-title">RATIOBOT · 46号课堂交互</div>
+      <span class="brand-badge">1:1真方格+图文科普专页</span>
+    </div>
+
+    <select class="rbpick" id="rbpick" aria-label="选择一个课时"><option value="0">6.1.1 直线、射线、线段的概念</option><option value="1">6.1.2 线段的长短</option><option value="2">6.2.1 角的概念与度量</option><option value="3">6.2.2 补角、余角</option><option value="4">6.2.3 角的大小比较</option><option value="5">6.3.1 对顶角</option><option value="6">6.3.2 垂直</option><option value="7">6.3.3 垂线段</option><option value="8">6.4.1 平行线的概念</option><option value="9">6.4.2 平行线的判定（含6.4.3）</option><option value="10">6.4.4 平行线的性质</option><option value="11">6.5 多边形</option></select><nav class="nav-tabs" role="tablist" aria-label="第六章小节导航">
+      <button type="button" class="nav-tab active" data-tab="sec-61">6.1 直线、射线、线段</button>
+      <button type="button" class="nav-tab" data-tab="sec-62">6.2 角</button>
+      <button type="button" class="nav-tab" data-tab="sec-63">6.3 相交线</button>
+      <button type="button" class="nav-tab" data-tab="sec-64">6.4 平行线</button>
+      <button type="button" class="nav-tab" data-tab="sec-65">6.5 多边形</button>
+      <button type="button" class="nav-tab" data-tab="sec-lab">莫尔与工坊</button>
+    </nav>
+
+    <div class="tool-actions">
+      <button type="button" id="btn-timer" class="tool-btn">计时器</button>
+      <button type="button" id="btn-drawer" class="tool-btn">12课时对照</button>
+      <button type="button" id="btn-proj" class="tool-btn">投屏</button>
+    </div>
+  </header>
+
+  <!-- Floating Timer -->
+  <div id="timer-popover" class="timer-popover" aria-label="课堂倒计时">
+    <div style="display:flex; justify-content:space-between; align-items:center; font-size:13px; font-weight:700;">
+      <span>探索倒计时</span>
+      <button type="button" id="btn-timer-close" class="act-btn secondary" style="padding:2px 8px; font-size:12px;">收起</button>
+    </div>
+    <div id="timer-display" class="timer-display">05:00</div>
+    <div style="display:flex; gap:6px; justify-content:center; margin-bottom:8px;">
+      <button type="button" class="chip-btn timer-preset" data-sec="300">5分</button>
+      <button type="button" class="chip-btn timer-preset" data-sec="600">10分</button>
+      <button type="button" class="chip-btn timer-preset" data-sec="900">15分</button>
+    </div>
+    <div style="display:flex; gap:8px; justify-content:center;">
+      <button type="button" id="btn-timer-toggle" class="act-btn" style="flex:1;">开始</button>
+      <button type="button" id="btn-timer-reset" class="act-btn secondary">重置</button>
+    </div>
+  </div>
+
+  <!-- 12-Lesson Coverage Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop">
+    <aside class="drawer" aria-label="12课时讲义全覆盖对照表">
+      <div class="drawer-head">
+        <div>
+          <div style="font-size:12px; color:var(--blue-deep); font-weight:700;">对照《第6章.pdf》全部 12 课时</div>
+          <div style="font-size:17px; font-weight:800;">互动悬念实验 × 独立图文科普专页</div>
+        </div>
+        <button type="button" id="btn-drawer-close" class="act-btn secondary">关闭</button>
+      </div>
+      <table class="map-table">
+        <thead><tr><th>讲义课时</th><th>悬念互动实验</th><th>独立科普专页</th></tr></thead>
+        <tbody>
+          <tr><td><strong>6.1.1</strong> 概念与公理</td><td>黑箱扫描 · 自由打钉 · 1:1方格手绘12cm · 4洞图鉴 · 排错</td><td>欧几里得头像 + 球面大圆弧图</td></tr>
+          <tr><td><strong>6.1.2</strong> 线段长短</td><td>盲测圆规搬运 + 神秘“磁铁中点 <span class="math">M</span>”</td><td>柏拉图头像 + 无刻度尺规精神</td></tr>
+          <tr><td><strong>6.2.1–6.2.3</strong> 角</td><td>剪影逆向 + 度分秒陷阱 + 未知锁死角 <span class="math-op">∠</span><span class="math">DOE</span></td><td>360°分度盘 + 光的反射图 + 折纸</td></tr>
+          <tr><td><strong>6.3.1–6.3.3</strong> 相交线</td><td>遮罩猜对顶角 + 1:1真方格找90° + 盲测垂线段</td><td>泰勒斯头像 + 3-4-5结绳与格点图</td></tr>
+          <tr><td><strong>6.4.1–6.4.4</strong> 平行线</td><td>手抖撞车 + 木条转动三线八角 + 盲猜拐点角和</td><td>莫尔条纹图 + 埃拉托色尼测地球</td></tr>
+          <tr><td><strong>6.5</strong> 多边形</td><td>蜂巢弦线对角线 + 先猜后切披萨挑战</td><td>等面积正多边形周长对比图</td></tr>
+        </tbody>
+      </table>
+    </aside>
+  </div>
+
+  <main class="main"><nav class="rbtabs" id="rbtabs"></nav><article class="rbpaper" id="rbpaper" hidden></article>
+
+    <!-- ==================== SECTION 6.1 ==================== -->
+    <section id="sec-61" class="section-view active">
+      <div class="stepper-bar">
+        <div class="stepper-steps" role="tablist">
+          <button type="button" class="step-pill active" data-step="0"><span class="step-num">1</span> 黑箱扫描</button>
+          <button type="button" class="step-pill" data-step="1"><span class="step-num">2</span> 抢修雕塑</button>
+          <button type="button" class="step-pill" data-step="2"><span class="step-num">3</span> 挑战12cm</button>
+          <button type="button" class="step-pill" data-step="3"><span class="step-num">4</span> 4洞图鉴</button>
+          <button type="button" class="step-pill" data-step="4"><span class="step-num">5</span> 修复故障</button>
+          <button type="button" class="step-pill sci-pill" data-step="5"><span class="step-num">读</span> 6.1.1科普专页</button>
+          <button type="button" class="step-pill" data-step="6"><span class="step-num">6</span> 6.1.2尺规中点</button>
+          <button type="button" class="step-pill sci-pill" data-step="7"><span class="step-num">读</span> 6.1.2科普专页</button>
+        </div>
+        <div class="step-nav-btns">
+          <button type="button" id="s61-prev" class="act-btn secondary" disabled>上一页</button>
+          <button type="button" id="s61-next" class="act-btn primary">下一页 →</button>
+        </div>
+      </div>
+
+      <!-- 6.1 Step 0: Black-box Scanner -->
+      <div id="s61-0" class="sub-panel active">
+        <div class="card">
+          <h2 class="card-title">6.1.1 任务 1 · 黑箱视野探测：三条一模一样的线，藏着什么秘密？ <span id="m1-badge" class="pill-tag yellow">先拉开视野再配对</span></h2>
+          <p style="margin-top:0; font-size:14px;">透过 3D 打印机小观察窗，1、2、3 号激光轨迹看起来完全一样！向右拖动“扩大扫描视野”撕开黑箱，发现它们的本质差异.</p>
+          <div class="stage-box">
+            <svg class="stage-svg" viewBox="0 0 640 200" role="img" aria-label="黑箱视野扫描三种神秘激光线">
+              <line x1="210" y1="44" x2="430" y2="44" stroke="#3D9970" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="210" cy="44" r="7" fill="#3D9970" stroke="#FFFFFF" stroke-width="2"/><text x="192" y="49" font-size="13.5" fill="#246A4B" font-family="Times New Roman, Georgia, serif" font-style="italic" font-weight="700">A</text>
+              <circle cx="430" cy="44" r="7" fill="#3D9970" stroke="#FFFFFF" stroke-width="2"/><text x="442" y="49" font-size="13.5" fill="#246A4B" font-family="Times New Roman, Georgia, serif" font-style="italic" font-weight="700">B</text>
+              <line x1="210" y1="102" x2="626" y2="102" stroke="#3B82A0" stroke-width="5"/>
+              <polygon points="634,102 618,94 618,110" fill="#3B82A0"/>
+              <circle cx="210" cy="102" r="7" fill="#EB8078" stroke="#FFFFFF" stroke-width="2"/><text x="192" y="107" font-size="13.5" fill="#B43C34" font-family="Times New Roman, Georgia, serif" font-style="italic" font-weight="700">O</text>
+              <circle cx="448" cy="102" r="4.5" fill="#3B82A0"/><text x="442" y="122" font-size="13" fill="#3B82A0" font-family="Times New Roman, Georgia, serif" font-style="italic" font-weight="700">M</text>
+              <line x1="14" y1="160" x2="626" y2="160" stroke="#1F2D3D" stroke-width="4.5"/>
+              <polygon points="6,160 22,152 22,168" fill="#1F2D3D"/><polygon points="634,160 618,152 618,168" fill="#1F2D3D"/>
+              <rect id="m1-shutter-l" x="0" y="0" width="245" height="200" fill="#1F2D3D"/>
+              <rect id="m1-shutter-r" x="395" y="0" width="245" height="200" fill="#1F2D3D"/>
+              <text id="m1-mask-l" x="122" y="106" text-anchor="middle" font-size="14" fill="#F5D66F" font-weight="700">未知盲区</text>
+              <text id="m1-mask-r" x="518" y="106" text-anchor="middle" font-size="14" fill="#F5D66F" font-weight="700">未知盲区</text>
+              <rect x="292" y="30" width="56" height="24" rx="12" fill="#FFFFFF" stroke="#DFDCD4"/><text x="320" y="47" text-anchor="middle" font-size="12.5" font-weight="700">1 号线</text>
+              <rect x="292" y="88" width="56" height="24" rx="12" fill="#FFFFFF" stroke="#DFDCD4"/><text x="320" y="105" text-anchor="middle" font-size="12.5" font-weight="700">2 号线</text>
+              <rect x="292" y="146" width="56" height="24" rx="12" fill="#FFFFFF" stroke="#DFDCD4"/><text x="320" y="163" text-anchor="middle" font-size="12.5" font-weight="700">3 号线</text>
+            </svg>
+          </div>
+          <div class="ctrl-bar">
+            <div class="slider-wrap"><span style="font-size:13px; font-weight:700;">扩大扫描视野</span><input id="m1-scan" type="range" min="0" max="100" step="1" value="0" aria-label="扩大扫描视野"><span id="m1-scan-val" class="slider-badge">0%</span></div>
+            <button type="button" id="m1-reset" class="act-btn secondary">合上黑箱</button>
+          </div>
+          <div id="m1-quiz" style="margin-top:10px; display:none;">
+            <div style="font-weight:700; font-size:14px;">给 2 号线（从 <span class="math">O</span> 出发穿过 <span class="math">M</span> 冲出右边框）选择唯一正确的 3D 打印机代码：</div>
+            <div class="choice-row">
+              <button type="button" class="choice-btn m1-ans" data-ok="0">线段 <span class="math">OM</span></button>
+              <button type="button" class="choice-btn m1-ans" data-ok="0">射线 <span class="math">MO</span></button>
+              <button type="button" class="choice-btn m1-ans" data-ok="1">射线 <span class="math">OM</span></button>
+              <button type="button" class="choice-btn m1-ans" data-ok="0">直线 <span class="math">OM</span></button>
+            </div>
+            <div id="m1-fb" class="feedback-bar" style="display:none;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6.1 Step 1: Free-Click Pins -->
+      <div id="s61-1" class="sub-panel">
+        <div class="card">
+          <h2 class="card-title">6.1.1 任务 2 · 紧急抢修暴走雕塑 <span id="m2-badge" class="pill-tag coral">雕塑晃动中！</span></h2>
+          <p style="margin-top:0; font-size:14px;">底座已有 1 颗孔 A 定位钉，但雕塑主轴仍在摇晃！直接点击画布打入激光定位钉——最少几颗能锁死？打歪了会怎样？</p>
+          <div class="kpi-row">
+            <div class="kpi-box"><div class="kpi-label">已使用定位钉</div><div id="m2-pins" class="kpi-val">1 颗（钉 A）</div><div id="m2-pins-sub" class="kpi-sub">试着打在扇形外/内对比</div></div>
+            <div class="kpi-box"><div class="kpi-label">主轴状态</div><div id="m2-state" class="kpi-val">失稳摇摆中</div><div id="m2-ang" class="kpi-sub">角度不断变化</div></div>
+            <div class="kpi-box"><div class="kpi-label">额外实验</div><div id="m2-extra" class="kpi-val">锁死后再打第 3 颗</div><div class="kpi-sub">斜度还会变吗？</div></div>
+          </div>
+          <div class="stage-box">
+            <svg id="m2-svg" class="stage-svg" viewBox="0 0 640 245" style="cursor:crosshair;" role="img" aria-label="点击打钉锁定3D打印雕塑">
+              <rect x="0" y="0" width="640" height="245" fill="transparent"/>
+              <ellipse cx="320" cy="212" rx="145" ry="22" fill="#FFFFFF" stroke="#B8B4AA" stroke-width="1.5"/>
+              <ellipse cx="320" cy="206" rx="145" ry="22" fill="#EFECE5" stroke="#94A3B8" stroke-width="1.5"/>
+              <path d="M 320 206 L 185 44 A 210 210 0 0 1 455 44 Z" fill="#69AFC8" opacity="0.09"/>
+              <text x="20" y="24" font-size="13" fill="#64748B" font-weight="700">点击蓝色扇形扫掠区打下第 2 颗激光定位钉！</text>
+              <line id="m2-rod-ext" x1="320" y1="230" x2="320" y2="16" stroke="#69AFC8" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.6"/>
+              <line id="m2-rod" x1="320" y1="206" x2="320" y2="30" stroke="#3B82A0" stroke-width="6.5" stroke-linecap="round"/>
+              <g id="m2-pin-layer"></g>
+              <circle cx="320" cy="206" r="7.5" fill="#3B82A0" stroke="#FFFFFF" stroke-width="2"/><text x="334" y="220" font-size="13.5" font-weight="700">钉 A</text>
+            </svg>
+          </div>
+          <div class="ctrl-bar">
+            <button type="button" id="m2-reset" class="act-btn secondary">拔掉重试</button>
+            <span id="m2-hint" style="font-size:13.5px; font-weight:600;">提示：先故意点扇形外（打空），再点扇形内瞬间锁死！</span>
+          </div>
+          <div class="reveal-box" id="rev-m2">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <strong>实验完再揭晓：为什么 2 颗钉就彻底锁死，第 3 颗改不了方向？</strong>
+              <button type="button" class="act-btn primary rev-btn" data-target="rev-m2">揭晓铁律</button>
+            </div>
+            <div class="reveal-content"><strong>经过两点有一条直线，并且只有一条直线</strong>（两点确定一条直线）；两直线相交也只有一个交点！</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6.1 Step 2: TRUE 1:1 SQUARE GRID 12cm Freehand Challenge! -->
+      <div id="s61-2" class="sub-panel">
+        <div class="card">
+          <h2 class="card-title">6.1.1 任务 3 · 挑战 12 cm 极限（1:1 真方格纸） <span id="m3-badge" class="pill-tag yellow">前提：每个方格边长为 1 cm</span></h2>
+          <p style="margin-top:0; font-size:14px;"><strong>前提条件：图中每一个正方形小方格的边长为 1 cm</strong>（<span class="math">A, B</span> 两点横向正好相隔 12 个方格）.按住画布从 <strong>A 一笔画到 B</strong>，全班谁能画出<strong>小于 12.0 cm</strong> 的奇迹路线？</p>
+          <div class="kpi-row">
+            <div class="kpi-box"><div class="kpi-label">刚才手绘长度</div><div id="m3-user-len" class="kpi-val">等待挑战...</div><div id="m3-user-g" class="kpi-sub">3D 打印耗材：??? g</div></div>
+            <div class="kpi-box"><div class="kpi-label">全班最短纪录</div><div id="m3-best" class="kpi-val">-- cm</div><div id="m3-tries" class="kpi-sub">已尝试 0 次</div></div>
+            <div class="kpi-box"><div class="kpi-label">激光绝对极限</div><div id="m3-limit" class="kpi-val">??? cm（待揭晓）</div><div class="kpi-sub">能否短于 12 格？</div></div>
+          </div>
+          <!-- 16 cols x 7 rows at 40px each = 640 x 280 exact 1:1 squares! -->
+          <div class="canvas-stage">
+            <canvas id="m3-canvas" class="true-canvas" width="640" height="280" style="width:640px; aspect-ratio:640/280;"></canvas>
+          </div>
+          <div class="ctrl-bar">
+            <button type="button" id="m3-laser" class="act-btn primary">发射“激光拉直”对照</button>
+            <button type="button" id="m3-clear" class="act-btn secondary">擦掉重画</button>
+            <span id="m3-msg" style="font-size:13px; font-weight:600;">从左蓝点 A 按住画到右蓝点 B（可先数一数中间正好 12 个 1 cm 正方形）！</span>
+          </div>
+          <div style="margin-top:10px; background:var(--yellow-soft); border-radius:var(--r-md); padding:11px 14px;">
+            <div style="font-weight:700; font-size:13.5px;">考场避坑快判：激光拉直量出 12.0 cm，哪句话才对？</div>
+            <div class="choice-row">
+              <button type="button" class="choice-btn m3-check" data-ok="0">A. 这条激光线段就是“A、B 两点之间的距离”</button>
+              <button type="button" class="choice-btn m3-check" data-ok="1">B. 激光线是“线段 AB”（图形），12.0 cm 才是“两点之间的距离”（数）</button>
+            </div>
+            <div id="m3-check-fb" class="feedback-bar" style="display:none;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6.1 Step 3: TRUE 1:1 SQUARE GRID 4-Hole Codex -->
+      <div id="s61-3" class="sub-panel">
+        <div class="card">
+          <h2 class="card-title">6.1.1 任务 4 · 4 洞神秘图鉴：能变出几种直线总数？ <span id="g1-badge" class="pill-tag yellow">已解锁 0 / 3</span></h2>
+          <p style="margin-top:0; font-size:14px;">在 <strong>1:1 正方形点位网格</strong>（每格边长 1 cm）中任意点击放置 <strong>4 个洞</strong>，点亮右边全部 3 枚神秘图鉴，并想想为什么永远凑不出 2、3、5 条直线！</p>
+          <div class="grid-2">
+            <div>
+              <div class="canvas-stage" style="padding:8px;">
+                <canvas id="g1-canvas" class="true-canvas" width="440" height="280" style="width:440px; aspect-ratio:440/280;"></canvas>
+              </div>
+              <div class="ctrl-bar">
+                <button type="button" id="g1-reset" class="act-btn primary">清空重摆 4 洞</button>
+                <span id="g1-cur-txt" style="font-size:13px; font-weight:700;">已放 0 / 4 洞</span>
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <div class="codex-grid">
+                <div id="codex-1" class="codex-slot"><div class="codex-num">? 条</div><div class="codex-lbl">神秘图鉴 A</div></div>
+                <div id="codex-4" class="codex-slot"><div class="codex-num">? 条</div><div class="codex-lbl">神秘图鉴 B</div></div>
+                <div id="codex-6" class="codex-slot"><div class="codex-num">? 条</div><div class="codex-lbl">神秘图鉴 C</div></div>
+              </div>
+              <div id="g1-fb" class="feedback-bar">提示：随便点 4 个洞看看能解锁哪一枚图鉴！</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6.1 Step 4: Debug 3D Print Job -->
+      <div id="s61-4" class="sub-panel">
+        <div class="card">
+          <h2 class="card-title">6.1.1 任务 5 · 3D 打印机排错工程师 <span id="bug-badge" class="pill-tag coral">已修复 0 / 3</span></h2>
+          <div id="bug-1" class="bug-card">
+            <div style="font-weight:700; font-size:14px;">Bug #1（耗材超标）：胶丝只剩 30 cm，他画的 <span class="math">P→Q→R</span> 用了波浪线(18)+折线(16)=34 cm！</div>
+            <div class="choice-row">
+              <button type="button" class="choice-btn bug-fix" data-bug="1" data-ok="0">把波浪画小一点（31 cm）</button>
+              <button type="button" class="choice-btn bug-fix" data-bug="1" data-ok="1">改用直尺连线段 <span class="math">PQ</span>(10) + <span class="math">QR</span>(12) = 22 cm</button>
+            </div>
+          </div>
+          <div id="bug-2" class="bug-card">
+            <div style="font-weight:700; font-size:14px;">Bug #2（光束射飞）：光束从中心 <span class="math">O</span> 射向 <span class="math">M</span>，他却写了“射线 <span class="math">MO</span>”！</div>
+            <div class="choice-row">
+              <button type="button" class="choice-btn bug-fix" data-bug="2" data-ok="1">改为“射线 <span class="math">OM</span>”（端点 <span class="math">O</span> 在前）</button>
+              <button type="button" class="choice-btn bug-fix" data-bug="2" data-ok="0">改为“线段 <span class="math">MO</span>”</button>
+            </div>
+          </div>
+          <div id="bug-3" class="bug-card">
+            <div style="font-weight:700; font-size:14px;">Bug #3（交点冲突）：两条主轴画弯相交出了 2 个交点，铆钉没法打！</div>
+            <div class="choice-row">
+              <button type="button" class="choice-btn bug-fix" data-bug="3" data-ok="0">两个交点各打一颗铆钉</button>
+              <button type="button" class="choice-btn bug-fix" data-bug="3" data-ok="1">用直尺拉直为两条直线，确保唯一交点 <span class="math">O</span></button>
+            </div>
+          </div>
+          <div id="bug-fb" class="feedback-bar">修复全部 3 个 Bug 即可通过质检！下一步可进入 6.1.1 独立图文科普专页.</div>
+        </div>
+      </div>
+
+      <!-- 6.1 Step 5: STANDALONE ILLUSTRATED SCIENCE PAGE 6.1.1 -->
+      <div id="s61-5" class="sub-panel">
+        <div class="card">
+          <h2 class="card-title">6.1.1 数学科普与知识联结专页 · 球面上的“直线”与国际航线 <span class="pill-tag">欧几里得与非欧几何</span></h2>
+          <div class="portrait-card">
+            <img class="portrait-img" src="./adc98c5f6d9e5bb2.jpg" alt="古希腊数学家欧几里得头像">
+            <div>
+              <div class="portrait-name">欧几里得（Euclid，约公元前 330—前 275 年）</div>
+              <p class="portrait-bio">古希腊亚历山大城数学家，被尊为“几何之父”.他在传世巨著《几何原本》中，仅用 5 条公理和 5 条公设（第一公设正是“两点确定一条直线”），就严密推导出 465 个几何命题，奠定了两千余年平面几何的逻辑大厦.</p>
+            </div>
+          </div>
+          <p>我们在课堂上验证了“两点确定一条直线”和“两点之间，线段最短”.但打开世界地图查看北京直飞纽约的航线，你会惊讶地发现：飞机并没有沿笔直纬线向东飞，而是向北拐了一个大弯，几乎贴着北极圈飞过去！</p>
+          <p>其实它走的正是<strong>最短路线</strong>.地球是球体，在球面上连接两点的最短路径是<strong>大圆劣弧</strong>（球面测地线）.更神奇的是，球面上过南北两极能画出<strong>无数条</strong>经线（球面直线），平面公理在弯曲球面上失效了！这正是 19 世纪<strong>非欧几何</strong>的起点，也是广义相对论描绘宇宙引力的数学语言.</p>
+          <div class="sci-figure">
+            <svg viewBox="0 0 600 185" xmlns="http://www.w3.org/2000/svg">
+              <rect x="14" y="14" width="266" height="156" rx="10" fill="#FFFFFF" stroke="#DDD8CE" stroke-width="1.2"/>
+              <text x="147" y="36" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1F2D3D">平面几何（欧几里得空间）</text>
+              <line x1="48" y1="108" x2="246" y2="108" stroke="#3B82A0" stroke-width="3.2"/>
+              <path d="M 48 108 Q 147 62 246 108" fill="none" stroke="#CBD5E1" stroke-width="1.8" stroke-dasharray="4 4"/>
+              <circle cx="48" cy="108" r="5.5" fill="#1F2D3D"/><text x="48" y="130" text-anchor="middle" font-size="11.5" fill="#1F2D3D">北京 A</text>
+              <circle cx="246" cy="108" r="5.5" fill="#1F2D3D"/><text x="246" y="130" text-anchor="middle" font-size="11.5" fill="#1F2D3D">纽约 B</text>
+              <text x="147" y="154" text-anchor="middle" font-size="11" fill="#3B82A0" font-weight="700">唯一线段 AB 最短</text>
+              <rect x="306" y="14" width="280" height="156" rx="10" fill="#FFFFFF" stroke="#DDD8CE" stroke-width="1.2"/>
+              <text x="446" y="36" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1F2D3D">球面几何（地球大圆航线）</text>
+              <circle cx="446" cy="102" r="52" fill="#EEF5F8" stroke="#3B82A0" stroke-width="1.6"/>
+              <ellipse cx="446" cy="102" rx="22" ry="52" fill="none" stroke="#CBD5E1" stroke-width="1.1"/>
+              <ellipse cx="446" cy="102" rx="40" ry="52" fill="none" stroke="#CBD5E1" stroke-width="1.1"/>
+              <path d="M 402 96 Q 446 58 490 96" fill="none" stroke="#EB8078" stroke-width="3.2"/>
+              <circle cx="402" cy="96" r="4.5" fill="#1F2D3D"/><text x="382" y="102" font-size="11">A</text>
+              <circle cx="490" cy="96" r="4.5" fill="#1F2D3D"/><text x="500" y="102" font-size="11">B</text>
+              <circle cx="446" cy="50" r="3.5" fill="#B78A1E"/><text x="456" y="54" font-size="10.5" fill="#B78A1E">北极</text>
+              <text x="446" y="164" text-anchor="middle" font-size="11" fill="#B43C34" font-weight="700">大圆劣弧最短 · 过两极有无数条经线</text>
+            </svg>
+            <div class="sci-caption">图 1：平面几何与球面几何中“两点间最短路径”的鲜明对比</div>
+          </div>
+          <div class="link-callout">
+            <strong>6.1.1 知识联结：</strong>由“两点之间，线段最短”直接导出学习单 p.2 的折线不等式 <span class="math">AC + BC &gt; AB</span>，这就是八年级<strong>《三角形三边关系》</strong>的逻辑源头；公路两侧选公交站 <span class="math">C</span>，到了八年级轴对称将升级为同侧<strong>“将军饮马”最短路径问题</strong>.
+          </div>
+        </div>
+      </div>
+
+      <!-- 6.1 Step 6: 6.1.2 Compass & Mystery Magnet Midpoint -->
+      <div id="s61-6" class="sub-panel">
+        <div class="card">
+          <h2 class="card-title">6.1.2 互动探索 · 为什么点 <span class="math">M</span> 像被磁铁吸住一样纹丝不动？ <span class="pill-tag yellow">对应讲义 p.3–4</span></h2>
+          <p style="margin-top:0; font-size:14px;">先用无刻度圆规拼出 <span class="math">a+b</span> / <span class="math">a−b</span>；再切到“神秘磁铁中点”模式，左右拖动滑块改变 <span class="math">AC = BD</span> 的长度，猜猜 <span class="math">CD</span> 中点 <span class="math">M</span> 会跟着跑吗？</p>
+          <div class="stage-box"><svg id="seg-svg" class="stage-svg" viewBox="0 0 640 215" role="img" aria-label="尺规作图线段和差与磁铁中点实验"></svg></div>
+          <div class="ctrl-bar">
+            <button type="button" class="chip-btn seg-mode active" data-mode="mid">悬念：神秘磁铁中点 <span class="math">M</span></button>
+            <button type="button" class="chip-btn seg-mode" data-mode="add">圆规作 AC = a + b</button>
+            <button type="button" class="chip-btn seg-mode" data-mode="sub">圆规作 AD = a − b</button>
+            <div class="slider-wrap"><span style="font-size:12.5px; font-weight:700;">线段 <span class="math">a</span></span><input id="seg-a" type="range" min="6" max="14" step="1" value="10" aria-label="线段a"><span id="seg-a-v" class="slider-badge">10 cm</span></div>
+            <div class="slider-wrap"><span style="font-size:12.5px; font-weight:700;">线段 <span class="math">b</span> (AC=BD)</span><input id="seg-b" type="range" min="2" max="7" step="1" value="4" aria-label="线段b"><span id="seg-b-v" class="slider-badge">4 cm</span></div>
+          </div>
+          <div class="reveal-box" id="rev-seg">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <strong>怎么拖动 b，点 <span class="math">M</span> 都不动！它还是图中哪条线段的中点？为什么？</strong>
+              <button type="button" class="act-btn primary rev-btn" data-target="rev-seg">揭晓证明</button>
+            </div>
+            <div class="reveal-content"><strong>点 <span class="math">M</span> 也是线段 AB 的中点！</strong>因为 <span class="math">CM = DM</span> 且 <span class="math">AC = BD</span>，等量加等量得 <span class="math">AM = AC + CM = BD + DM = BM</span>！</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6.1 Step 7: STANDALONE ILLUSTRATED SCIENCE PAGE 6.1.2 -->
+      <div id="s61-7" class="sub-panel">
+        <div class="card">
+          <h2 class="card-title">6.1.2 数学科普与知识联结专页 · 柏拉图与无刻度尺规的尊严 <span class="pill-tag yellow">古希腊作图规范</span></h2>
+          <div class="portrait-card">
+            <img class="portrait-img" src="./d48a1b425b29b535.jpg" alt="古希腊哲学家柏拉图头像">
+            <div>
+              <div class="portrait-name">柏拉图（Plato，公元前 427—前 347 年）</div>
+              <p class="portrait-bio">古希腊哲学家，雅典柏拉图学院创始人.相传学院门口铭刻着“不懂几何者不得入内”.他将“无刻度直尺与圆规”确立为几何作图的最高规范，认为圆与直线是最完美的理想图形.</p>
+            </div>
+          </div>
+          <p>很多同学会纳闷：明明有带厘米刻度的尺子，量出来画不就行了吗，干嘛非要用无刻度直尺和圆规？因为刻度尺的读数永远存在肉眼估读误差与热胀冷缩，古希腊人认为数学追求的是<strong>绝对精确的逻辑关系</strong>，而非工匠的手艺.无刻度直尺只执行“两点定直线”，圆规只忠实“搬运等长线段”.今天的 3D 打印机和 CAD 参数化建模正是这种智慧的现代复活——工程师设定几何关系而非肉眼对齐，模型放大一万倍依然精准.</p>
+          <div class="link-callout">
+            <strong>6.1.2 知识联结：</strong>由 <span class="math">AC = BD</span> 同加 <span class="math">CD</span> 推出 <span class="math">AD = BC</span>，是初中几何第一次运用<strong>“等量加减等量”</strong>思想，直接对接后续余补角推导与八年级全等三角形公共边/公共角证明.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 6.2 ==================== -->
+    <section id="sec-62" class="section-view">
+      <div class="stepper-bar">
+        <div class="stepper-steps">
+          <button type="button" class="step-pill s62-tab active" data-p="s62-0"><span class="step-num">1</span> 6.2.1 剪影逆向 &amp; 度分秒陷阱</button>
+          <button type="button" class="step-pill s62-tab" data-p="s62-1"><span class="step-num">2</span> 6.2.2/6.2.3 神秘锁死角 <span class="math-op">∠</span><span class="math">DOE</span></button>
+          <button type="button" class="step-pill s62-tab" data-p="s62-bug"><span class="step-num">修</span> 6.2 修复打印故障</button>
+          <button type="button" class="step-pill s62-tab sci-pill" data-p="s62-2"><span class="step-num">读</span> 6.2 图文科普与联结专页</button>
+        </div>
+      </div>
+
+      <div id="s62-0" class="sub-panel active">
+        <div class="card">
+          <h2 class="card-title">6.2.1 逆向解密：用纯直线段复刻“神秘高塔剪影” <span id="a-mission-badge" class="pill-tag yellow">未匹配剪影</span></h2>
+          <div class="kpi-row">
+            <div class="kpi-box"><div class="kpi-label">扭转角 <span class="math">θ</span></div><div id="a-deg" class="kpi-val">15°</div><div id="a-type" class="kpi-sub">锐角</div></div>
+            <div class="kpi-box"><div class="kpi-label">余角与补角（6.2.2）</div><div id="a-comp" class="kpi-val">余角 75° · 补角 165°</div><div class="kpi-sub">互余 90° · 互补 180°</div></div>
+            <div class="kpi-box"><div class="kpi-label">剪影吻合度</div><div id="a-match" class="kpi-val">25%</div><div class="kpi-sub">达到 100% 解锁彩蛋</div></div>
+          </div>
+          <p style="margin:0 0 10px; font-size:13.5px; color:var(--ink-body);"><strong>什么是扭转角 <span class="math">θ</span>？</strong>看右侧<strong>俯视图</strong>：以圆心 <span class="math">O</span> 为顶点，底部固定孔 <span class="math">A</span>（射线 <span class="math">OA</span>）与顶部旋转后的对应孔 <span class="math">A′</span>（射线 <span class="math">OA′</span>）所夹的圆心角 <strong><span class="math">∠AOA′</span></strong> 就是扭转角 <span class="math">θ</span>；左侧 3D 视图中用<strong>加粗红杆 <span class="math">AA′</span></strong> 同步追踪这一根线段的倾斜！</p>
+          <div class="stage-box"><svg id="hyper-svg" class="stage-svg" viewBox="0 0 640 250" role="img" aria-label="3D打印双曲面立体图与俯视图扭转角θ同步联动"></svg></div>
+          <div class="ctrl-bar">
+            <div class="slider-wrap"><span style="font-size:13px; font-weight:700;">扭转角 <span class="math">θ</span></span><input id="a-theta" type="range" min="0" max="150" step="5" value="15" aria-label="扭转角"><span id="a-theta-val" class="slider-badge">15°</span></div>
+            <div class="slider-wrap"><span style="font-size:13px; font-weight:700;">直线段数</span><input id="a-lines" type="range" min="8" max="36" step="2" value="24" aria-label="直线段数"><span id="a-lines-val" class="slider-badge">24 根</span></div>
+            <button type="button" id="a-reset" class="act-btn secondary">重置</button>
+          </div>
+          <div id="a-mission-fb" class="feedback-bar">拖动扭转角 <span class="math">θ</span>，让纯直线段贴合橙色神秘建筑剪影！</div>
+          <div style="margin-top:12px; background:var(--yellow-soft); border-radius:var(--r-md); padding:12px 15px;">
+            <div style="font-weight:700; font-size:14px;">讲义 p.5 悬念快判：<span class="math">38°15′</span> 和 <span class="math">38.15°</span> 相等吗？哪个更大？</div>
+            <div class="choice-row">
+              <button type="button" class="choice-btn dms-btn" data-ok="0">一样大，只是写法不同</button>
+              <button type="button" class="choice-btn dms-btn" data-ok="1">38°15′ 更大（15′ = 0.25°）</button>
+              <button type="button" class="choice-btn dms-btn" data-ok="0">38.15° 更大</button>
+            </div>
+            <div id="dms-fb" class="feedback-bar" style="display:none;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6.2.2/6.2.3 MYSTERY LOCKED ANGLE -->
+      <div id="s62-1" class="sub-panel">
+        <div class="card">
+          <h2 class="card-title">6.2.2 &amp; 6.2.3 悬念实验 · 疯狂甩动射线 <span class="math">OC</span>，猜猜中间角 <span class="math">∠DOE</span> 怎么变？ <span id="bis-badge" class="pill-tag coral"><span class="math-op">∠</span><span class="math">DOE</span> = ???°（已隐藏）</span></h2>
+          <p style="margin-top:0; font-size:14px;">点 <span class="math">O</span> 在直线 <span class="math">AB</span> 上，<span class="math">OD</span> 平分 <span class="math">∠AOC</span>，<span class="math">OE</span> 平分 <span class="math">∠BOC</span>.先左右大幅拖动射线 <span class="math">OC</span> 观察绿色与蓝色两条虚线，猜出夹角规律再点“激光测角”揭晓！</p>
+          <div class="stage-box"><svg id="bis-svg" class="stage-svg" viewBox="0 0 640 220" role="img" aria-label="邻补角双角平分线悬念测角实验"></svg></div>
+          <div class="ctrl-bar">
+            <div class="slider-wrap"><span style="font-size:13px; font-weight:700;">甩动射线 OC</span><input id="bis-ang" type="range" min="20" max="160" step="2" value="60" aria-label="射线OC角度"><span id="bis-ang-v" class="slider-badge"><span class="math-op">∠</span><span class="math">BOC</span>=60°</span></div>
+            <button type="button" id="bis-measure" class="act-btn primary">用激光量角器测 <span class="math-op">∠</span><span class="math">DOE</span></button>
+          </div>
+          <div id="bis-fb" class="feedback-bar hint">先别急着看答案：大幅拖动滑块，眼睛盯着 OD 和 OE 之间的夹角——它变大了吗？变小了吗？</div>
+        </div>
+      </div>
+
+      <!-- 6.2 DEBUG MISSION -->
+      <div id="s62-bug" class="sub-panel">
+        <div class="card">
+          <h2 class="card-title">6.2 3D 打印机排错工程师：修复角度与余补角故障 <span id="b62-badge" class="pill-tag coral">已修复 0 / 2</span></h2>
+          <div id="b62-1" class="bug-card">
+            <div style="font-weight:700; font-size:14px;">Bug #1（步进电机错位）：图纸要求旋转 <math><mn>38</mn><mo>°</mo><mn>15</mn><mo>′</mo></math>，程序员直接输入了 <math><mn>38.15</mn><mo>°</mo></math>，导致双曲面接口对不上!</div>
+            <div class="choice-row">
+              <button type="button" class="choice-btn xbug-btn" data-grp="b62" data-id="1" data-ok="0">改成 <math><mn>38.30</mn><mo>°</mo></math> 凑整</button>
+              <button type="button" class="choice-btn xbug-btn" data-grp="b62" data-id="1" data-ok="1">按六十进制换算为 <math><mn>38.25</mn><mo>°</mo></math>（<math><mn>15</mn><mo>′</mo><mo>=</mo><mfrac><mn>15</mn><mn>60</mn></mfrac><mo>°</mo><mo>=</mo><mn>0.25</mn><mo>°</mo></math>）</button>
+            </div>
+          </div>
+          <div id="b62-2" class="bug-card">
+            <div style="font-weight:700; font-size:14px;">Bug #2（余补角混用穿模）：设计要求给 <math><mn>52</mn><mo>°</mo></math> 的斜坡配一个“余角挡板”，代码却算成了 <math><mn>180</mn><mo>°</mo><mo>−</mo><mn>52</mn><mo>°</mo><mo>=</mo><mn>128</mn><mo>°</mo></math>!</div>
+            <div class="choice-row">
+              <button type="button" class="choice-btn xbug-btn" data-grp="b62" data-id="2" data-ok="1">改为 <math><mn>90</mn><mo>°</mo><mo>−</mo><mn>52</mn><mo>°</mo><mo>=</mo><mn>38</mn><mo>°</mo></math>（互余两角之和为 <math><mn>90</mn><mo>°</mo></math>）</button>
+              <button type="button" class="choice-btn xbug-btn" data-grp="b62" data-id="2" data-ok="0">保持 <math><mn>128</mn><mo>°</mo></math> 不变</button>
+            </div>
+          </div>
+          <div id="b62-fb" class="feedback-bar">请修复以上 2 个角度故障，让 3D 打印双曲面精准合拢!</div>
+        </div>
+      </div>
+
+      <!-- 6.2 STANDALONE ILLUSTRATED SCIENCE PAGE -->
+      <div id="s62-2" class="sub-panel">
+        <div class="card">
+          <h2 class="card-title">6.2 数学科普与知识联结专页 · 360° 之谜、光的反射与折纸魔法 <span class="pill-tag yellow">6.2.1–6.2.3 完整读本</span></h2>
+          <p><strong>一、为什么圆周是 360° 而不是 100°？</strong> 源自四千年前古巴比伦的六十进制（1° = 60′，1′ = 60″）.360 拥有多达 24 个正因数，把圆盘等分成 2、3、4、5、6、8、9、12 份全都是干净整数！18 世纪法国曾强推“直角=100百分度”，结果等边三角形内角变成除不尽的 66.66…，最终被放弃.</p>
+          <div class="sci-figure">
+            <svg viewBox="0 0 600 175" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="145" cy="88" r="66" fill="#FAF8F3" stroke="#1F2D3D" stroke-width="2"/>
+              <line x1="145" y1="22" x2="145" y2="154" stroke="#3B82A0" stroke-width="1.3" stroke-dasharray="3 3"/>
+              <line x1="79" y1="88" x2="211" y2="88" stroke="#3B82A0" stroke-width="1.3" stroke-dasharray="3 3"/>
+              <line x1="112" y1="31" x2="178" y2="145" stroke="#B78A1E" stroke-width="1.4"/>
+              <line x1="178" y1="31" x2="112" y2="145" stroke="#B78A1E" stroke-width="1.4"/>
+              <circle cx="145" cy="88" r="4" fill="#1F2D3D"/>
+              <text x="145" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="#1F2D3D">90° (4等分)</text>
+              <text x="220" y="92" font-size="11" font-weight="700" fill="#1F2D3D">0° / 360°</text>
+              <rect x="296" y="20" width="286" height="136" rx="8" fill="#FFFFFF" stroke="#DDD8CE" stroke-width="1.2"/>
+              <text x="312" y="44" font-size="12" font-weight="700" fill="#1F2D3D">为什么 360° 完胜 400 百分度？</text>
+              <text x="312" y="70" font-size="11" fill="#1F2937">• 360° ÷ 3 = 120°（整数）</text>
+              <text x="312" y="92" font-size="11" fill="#1F2937">• 360° ÷ 6 = 60°（正六边形内角基准）</text>
+              <text x="312" y="114" font-size="11" fill="#1F2937">• 1° = 60′，故 15′ = 15 ÷ 60 = 0.25°</text>
+              <text x="312" y="138" font-size="11" font-weight="700" fill="#B43C34">易错提醒：38°15′ = 38.25° &gt; 38.15°</text>
+            </svg>
+            <div class="sci-caption">图 2：360° 六十进制圆盘的整除优势与度分秒换算提醒</div>
+          </div>
+
+          <p><strong>二、光的反射定律与“等角的余角相等”：</strong>物理中“反射角等于入射角”（<span class="math-op">∠</span>2 = <span class="math-op">∠</span>3），因法线垂直镜面，由 6.2.2“等角的余角相等”立刻推出光线与镜面夹角相等（<span class="math-op">∠</span>1 = <span class="math-op">∠</span>4），潜望镜与激光防伪光路正是靠它精准折转！</p>
+          <div class="sci-figure">
+            <svg viewBox="0 0 600 160" xmlns="http://www.w3.org/2000/svg">
+              <line x1="80" y1="126" x2="520" y2="126" stroke="#1F2D3D" stroke-width="3"/>
+              <line x1="300" y1="22" x2="300" y2="126" stroke="#64748B" stroke-width="1.6" stroke-dasharray="5 4"/>
+              <rect x="300" y="114" width="12" height="12" fill="none" stroke="#64748B" stroke-width="1.3"/>
+              <text x="308" y="34" font-size="11" fill="#64748B" font-weight="700">法线 N（⊥ 镜面）</text>
+              <line x1="160" y1="36" x2="300" y2="126" stroke="#EB8078" stroke-width="3"/>
+              <line x1="300" y1="126" x2="440" y2="36" stroke="#3B82A0" stroke-width="3"/>
+              <circle cx="300" cy="126" r="4.5" fill="#1F2D3D"/>
+              <text x="236" y="116" font-size="11.5" fill="#B43C34" font-weight="700">∠1</text>
+              <text x="272" y="88" font-size="11.5" fill="#B43C34" font-weight="700">∠2</text>
+              <text x="312" y="88" font-size="11.5" fill="#3B82A0" font-weight="700">∠3</text>
+              <text x="348" y="116" font-size="11.5" fill="#3B82A0" font-weight="700">∠4</text>
+              <text x="300" y="152" text-anchor="middle" font-size="11" fill="#1F2D3D" font-weight="700">因为 ∠2 = ∠3（反射定律），由“等角的余角相等”得 ∠1 = ∠4</text>
+            </svg>
+            <div class="sci-caption">图 3：光的反射定律与“等角的余角相等”</div>
+          </div>
+
+          <p><strong>三、尺规不能三等分任意角，但折纸可以：</strong>1837 年数学家旺策尔证明，仅用尺规在逻辑上绝对不可能三等分任意角（对应不可约三次方程）；但只要改用折纸几何，轻轻几折就能把任意角精准三等分！</p>
+          <div class="link-callout">
+            <strong>6.2 知识联结：</strong>本节确立了“线段 ↔ 角”的类比研究地图，并首次将第四章《一元一次方程》引入几何计算；邻补角双角平分线恒成 90° 直接衔接 6.3.2 垂直.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 6.3 ==================== -->
+    <section id="sec-63" class="section-view">
+      <div class="stepper-bar">
+        <div class="stepper-steps">
+          <button type="button" class="step-pill s63-tab active" data-p="s63-0"><span class="step-num">1</span> 6.3.1 遮罩猜对顶角</button>
+          <button type="button" class="step-pill s63-tab" data-p="s63-1"><span class="step-num">2</span> 6.3.2 1:1真方格找90°</button>
+          <button type="button" class="step-pill s63-tab" data-p="s63-2"><span class="step-num">3</span> 6.3.3 垂线段盲测</button>
+          <button type="button" class="step-pill s63-tab" data-p="s63-bug"><span class="step-num">修</span> 6.3 修复打印故障</button>
+          <button type="button" class="step-pill s63-tab sci-pill" data-p="s63-3"><span class="step-num">读</span> 6.3 图文科普与联结专页</button>
+        </div>
+      </div>
+
+      <!-- 6.3.1 Mystery Masked Vertical Angle -->
+      <div id="s63-0" class="sub-panel active">
+        <div class="card">
+          <h2 class="card-title">6.3.1 悬念实验 · 交叉剪刀开合：不靠量角器，如何推算出被遮住的 <span class="math-op">∠</span>3？ <span id="vert-badge" class="pill-tag yellow"><span class="math-op">∠</span>3 = ???°</span></h2>
+          <div class="stage-box"><svg id="vert-svg" class="stage-svg" viewBox="0 0 640 215" role="img" aria-label="对顶角开合遮罩推理实验"></svg></div>
+          <div class="ctrl-bar">
+            <div class="slider-wrap"><span style="font-size:13px; font-weight:700;">转动交叉直线（改变 <span class="math-op">∠</span>1）</span><input id="vert-ang" type="range" min="25" max="155" step="1" value="55" aria-label="交叉角"><span id="vert-ang-v" class="slider-badge"><span class="math-op">∠</span>1=55°</span></div>
+            <button type="button" id="vert-reveal" class="act-btn primary">掀开遮罩 + 展示 3 行逻辑证明</button>
+          </div>
+          <div id="vert-fb" class="feedback-bar hint">先别用量角器！已知 <span class="math-op">∠</span>1 = 55°，怎么只靠“补角”推算出对面 <span class="math-op">∠</span>3 的度数？想好再点“掀开遮罩”！</div>
+        </div>
+      </div>
+
+      <!-- 6.3.2 TRUE 1:1 SQUARE GRID Perpendicular Lab! -->
+      <div id="s63-1" class="sub-panel">
+        <div class="card">
+          <h2 class="card-title">6.3.2 探索 · 1:1 真方格纸格点画垂线 <span id="gridp-badge" class="pill-tag yellow">前提：每格边长 1 cm</span></h2>
+          <p style="margin-top:0; font-size:14px;">对应讲义 p.13 活动 2！<strong>每个正方形方格边长为 1 cm</strong>，线段 <span class="math">PQ</span> 从 <span class="math">P</span> 到 <span class="math">Q</span> 走了<strong>“右 2 格、下 4 格”</strong>.请点击一个格点 <span class="math">R</span> 使 <span class="math">QR ⊥ PQ</span>，自己摸出格点垂直的秘密！</p>
+          <!-- 14 cols x 7 rows at 40px each = 560 x 280 exact 1:1 squares! -->
+          <div class="canvas-stage">
+            <canvas id="gridp-canvas" class="true-canvas" width="560" height="280" style="width:560px; aspect-ratio:560/280;"></canvas>
+          </div>
+          <div id="gridp-fb" class="feedback-bar">提示：在 1:1 正方形格点上直接点击，系统会实时测出 ∠PQR 的度数！</div>
+        </div>
+      </div>
+
+      <!-- 6.3.3 Blind Perpendicular -->
+      <div id="s63-2" class="sub-panel">
+        <div class="card">
+          <h2 class="card-title">6.3.3 盲测 · 哪里打柱子最省料？（无虚线剧透） <span id="perp-badge" class="pill-tag yellow">盲测搜寻中</span></h2>
+          <div class="stage-box">
+            <svg class="stage-svg" viewBox="0 0 640 215" role="img" aria-label="无剧透盲测寻找最短支撑柱">
+              <line x1="40" y1="172" x2="600" y2="172" stroke="#1F2D3D" stroke-width="2.8"/><text x="582" y="192" font-size="14" font-family="Times New Roman" font-style="italic" font-weight="700">l</text>
+              <rect id="perp-sq" x="320" y="158" width="14" height="14" fill="none" stroke="#3D9970" stroke-width="2" style="display:none;"/>
+              <line id="perp-rod" x1="320" y1="40" x2="466" y2="172" stroke="#3B82A0" stroke-width="4.5" stroke-linecap="round"/>
+              <circle id="perp-p" cx="466" cy="172" r="7.5" fill="#EB8078" stroke="#FFFFFF" stroke-width="2"/>
+              <text id="perp-plbl" x="466" y="194" text-anchor="middle" font-size="14" fill="#B43C34" font-family="Times New Roman" font-style="italic" font-weight="700">P</text>
+              <circle cx="320" cy="40" r="7" fill="#1F2D3D" stroke="#FFFFFF" stroke-width="2"/><text x="334" y="42" font-size="14" font-family="Times New Roman" font-style="italic" font-weight="700">O</text>
+              <text id="perp-readout" x="24" y="26" font-size="14" fill="#1F2D3D" font-weight="700">当前柱长 OP = 19.7 cm（拖动寻找最小值！）</text>
+            </svg>
+          </div>
+          <div class="ctrl-bar">
+            <div class="slider-wrap"><span style="font-size:13px; font-weight:700;">滑动底座 <span class="math">P</span></span><input id="perp-slider" type="range" min="100" max="540" step="2" value="466" aria-label="滑动底座P"><span id="perp-val" class="slider-badge">19.7cm</span></div>
+            <button type="button" id="perp-lock" class="act-btn primary">锁定最省料点</button>
+          </div>
+          <div id="perp-fb" class="feedback-bar">拖动滑块停在你觉得最短的位置再点“锁定”！</div>
+        </div>
+      </div>
+
+      <!-- 6.3 DEBUG MISSION -->
+      <div id="s63-bug" class="sub-panel">
+        <div class="card">
+          <h2 class="card-title">6.3 3D 打印机排错工程师：修复垂直榫卯与支撑故障 <span id="b63-badge" class="pill-tag coral">已修复 0 / 2</span></h2>
+          <div id="b63-1" class="bug-card">
+            <div style="font-weight:700; font-size:14px;">Bug #1（格点卡扣歪斜）：主梁 <math><mi>P</mi><mi>Q</mi></math> 沿方格纸走了“右 2 下 4”，程序员把垂直卡扣写成“右 2 上 4”，装上去根本不是 <math><mn>90</mn><mo>°</mo></math>!</div>
+            <div class="choice-row">
+              <button type="button" class="choice-btn xbug-btn" data-grp="b63" data-id="1" data-ok="1">改为横纵步数互换的“右 4 上 2”（或“右 2 上 1”）</button>
+              <button type="button" class="choice-btn xbug-btn" data-grp="b63" data-id="1" data-ok="0">改为“左 2 下 4”</button>
+            </div>
+          </div>
+          <div id="b63-2" class="bug-card">
+            <div style="font-weight:700; font-size:14px;">Bug #2（支撑柱耗材超标）：悬空点 <math><mi>O</mi></math> 到地面直线 <math><mi>l</mi></math> 的垂线段长 <math><mn>13.2</mn><mspace width="2px"/><mi>cm</mi></math>，程序却斜着打了一根 <math><mn>18.2</mn><mspace width="2px"/><mi>cm</mi></math> 的柱子!</div>
+            <div class="choice-row">
+              <button type="button" class="choice-btn xbug-btn" data-grp="b63" data-id="2" data-ok="0">把柱子再往斜处挪远一点</button>
+              <button type="button" class="choice-btn xbug-btn" data-grp="b63" data-id="2" data-ok="1">垂直落柱于垂足 <math><mi>H</mi></math>（垂线段最短，立省 <math><mn>5.0</mn><mspace width="2px"/><mi>cm</mi></math> 耗材）</button>
+            </div>
+          </div>
+          <div id="b63-fb" class="feedback-bar">请修复以上 2 个垂直与距离故障!</div>
+        </div>
+      </div>
+
+      <!-- 6.3 STANDALONE ILLUSTRATED SCIENCE PAGE -->
+      <div id="s63-3" class="sub-panel">
+        <div class="card">
+          <h2 class="card-title">6.3 数学科普与知识联结专页 · 泰勒斯、古埃及结绳法与跳远规则 <span class="pill-tag">6.3.1–6.3.3 完整读本</span></h2>
+          <div class="portrait-card">
+            <img class="portrait-img" src="./b8b79879fe55ae52.jpg" alt="古希腊数学家泰勒斯头像">
+            <div>
+              <div class="portrait-name">泰勒斯（Thales of Miletus，约公元前 624—前 546 年）</div>
+              <p class="portrait-bio">古希腊“七贤”之首，西方科学之父.他曾用太阳影长巧妙测出金字塔高度，并首次提出数学命题不能靠“看着像”，必须经过严密逻辑证明，亲手用补角证明了“对顶角相等”.</p>
+            </div>
+          </div>
+          <p><strong>一、古埃及 3-4-5 结绳法与方格纸斜率密码：</strong>尼罗河每年泛滥抹平田界后，古埃及拉绳师带一根打了 12 个等距结的绳子，按 3、4、5 格拉紧钉在地上，围出的就是精准 90° 直角！而在方格纸中，“右 2 下 4”与“右 4 上 2”横纵步数互换即垂直，正是高中解析几何斜率乘积为 −1 的直观启蒙.</p>
+          <div class="sci-figure">
+            <svg viewBox="0 0 600 175" xmlns="http://www.w3.org/2000/svg">
+              <rect x="14" y="12" width="262" height="150" rx="8" fill="#FFFFFF" stroke="#DDD8CE" stroke-width="1.2"/>
+              <text x="145" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#1F2D3D">古埃及 3-4-5 结绳直角</text>
+              <polygon points="62,132 182,132 62,56" fill="#FDF7E2" stroke="#B78A1E" stroke-width="2.4"/>
+              <rect x="62" y="120" width="12" height="12" fill="none" stroke="#B78A1E" stroke-width="1.5"/>
+              <text x="48" y="98" font-size="11.5" font-weight="700">3</text>
+              <text x="122" y="149" font-size="11.5" font-weight="700">4</text>
+              <text x="132" y="88" font-size="11.5" font-weight="700" fill="#B43C34">5（共12段结绳）</text>
+              <rect x="296" y="12" width="290" height="150" rx="8" fill="#FFFFFF" stroke="#DDD8CE" stroke-width="1.2"/>
+              <text x="441" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#1F2D3D">方格纸格点互垂（右a下b ⊥ 右b上a）</text>
+              <g stroke="#E2E8F0" stroke-width="1">
+                <line x1="340" y1="48" x2="340" y2="144"/><line x1="364" y1="48" x2="364" y2="144"/>
+                <line x1="388" y1="48" x2="388" y2="144"/><line x1="412" y1="48" x2="412" y2="144"/>
+                <line x1="436" y1="48" x2="436" y2="144"/><line x1="460" y1="48" x2="460" y2="144"/>
+                <line x1="484" y1="48" x2="484" y2="144"/><line x1="508" y1="48" x2="508" y2="144"/>
+                <line x1="340" y1="48" x2="508" y2="48"/><line x1="340" y1="72" x2="508" y2="72"/>
+                <line x1="340" y1="96" x2="508" y2="96"/><line x1="340" y1="120" x2="508" y2="120"/>
+                <line x1="340" y1="144" x2="508" y2="144"/>
+              </g>
+              <line x1="364" y1="48" x2="412" y2="144" stroke="#1F2D3D" stroke-width="2.8"/>
+              <line x1="412" y1="144" x2="508" y2="96" stroke="#3D9970" stroke-width="2.8"/>
+              <circle cx="364" cy="48" r="4" fill="#3B82A0"/><text x="350" y="54" font-size="11" font-weight="700">P</text>
+              <circle cx="412" cy="144" r="4.5" fill="#EB8078"/><text x="404" y="156" font-size="11" font-weight="700">Q</text>
+              <circle cx="508" cy="96" r="4" fill="#3D9970"/><text x="515" y="100" font-size="11" font-weight="700" fill="#246A4B">R</text>
+            </svg>
+            <div class="sci-caption">图 4：古埃及 3-4-5 结绳直角法与方格纸格点画垂线规律</div>
+          </div>
+          <p><strong>二、跳远丈量规则：</strong>运动会跳远必须从沙坑脚印后缘拉尺垂直于起跳线测量，正是因为“垂线段最短”保证成绩唯一公正.</p>
+          <div class="link-callout">
+            <strong>6.3 知识联结：</strong>格点互垂直通八年级<strong>“一线三垂直”全等模型</strong>；讲义 p.16 到两直线距离相等的点排成角平分线，提前埋下八年级<strong>《角平分线性质定理》</strong>与<strong>《勾股定理》</strong>伏笔.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 6.4 ==================== -->
+    <section id="sec-64" class="section-view">
+      <div class="stepper-bar">
+        <div class="stepper-steps">
+          <button type="button" class="step-pill s64-tab active" data-p="s64-0"><span class="step-num">1</span> 6.4.1 手抖撞车</button>
+          <button type="button" class="step-pill s64-tab" data-p="s64-1"><span class="step-num">2</span> 6.4.2 木条转动判定</button>
+          <button type="button" class="step-pill s64-tab" data-p="s64-2"><span class="step-num">3</span> 6.4.4 盲猜拐点角和</button>
+          <button type="button" class="step-pill s64-tab" data-p="s64-bug"><span class="step-num">修</span> 6.4 修复打印故障</button>
+          <button type="button" class="step-pill s64-tab sci-pill" data-p="s64-3"><span class="step-num">读</span> 6.4 图文科普与联结专页</button>
+        </div>
+      </div>
+
+      <div id="s64-0" class="sub-panel active">
+        <div class="card">
+          <h2 class="card-title">6.4.1 探索 · 推三角板手歪了一点点会怎样？ <span id="par-tag" class="pill-tag coral">发生撞车！</span></h2>
+          <div class="stage-box">
+            <svg class="stage-svg" viewBox="0 0 640 205" role="img" aria-label="平行线手抖偏角相交实验">
+              <line x1="24" y1="158" x2="616" y2="158" stroke="#1F2D3D" stroke-width="2.6"/><text x="598" y="178" font-size="14" font-family="Times New Roman" font-style="italic" font-weight="700">a</text>
+              <circle cx="140" cy="68" r="6.5" fill="#EB8078" stroke="#FFFFFF" stroke-width="2"/><text x="122" y="62" font-size="14" fill="#B43C34" font-family="Times New Roman" font-style="italic" font-weight="700">P</text>
+              <line id="par-b" x1="24" y1="48" x2="616" y2="152" stroke="#3B82A0" stroke-width="2.8"/>
+              <circle id="par-crash" cx="560" cy="158" r="8" fill="#EB8078" stroke="#FFFFFF" stroke-width="2"/>
+              <text id="par-crash-txt" x="490" y="140" font-size="13" fill="#B43C34" font-weight="700">延长后相交！</text>
+            </svg>
+          </div>
+          <div class="ctrl-bar">
+            <div class="slider-wrap"><span style="font-size:13px; font-weight:700;">手抖偏角</span><input id="par-drift" type="range" min="-15" max="15" step="1" value="10" aria-label="手抖偏角"><span id="par-drift-val" class="slider-badge">+10°</span></div>
+            <button type="button" id="par-fix" class="act-btn primary">靠紧直尺归 0°</button>
+          </div>
+          <div id="par-fb" class="feedback-bar err">× 歪了 +10°！延长线最终与直线 a 撞车相交了.</div>
+        </div>
+      </div>
+
+      <div id="s64-1" class="sub-panel">
+        <div class="card">
+          <h2 class="card-title">6.4.2 探索 · 细木条转动判定平行 &amp; 三线八角高亮 <span id="p2-badge" class="pill-tag coral">尚未平行</span></h2>
+          <p style="margin-top:0; font-size:14px;">木条 <span class="math">b</span> 固定与截线 <span class="math">c</span> 成 65°.转动木条 <span class="math">a</span> 寻找平行瞬间，并切换高亮三线八角！</p>
+          <div class="stage-box"><svg id="p2-svg" class="stage-svg" viewBox="0 0 640 220" role="img" aria-label="细木条转动判定平行线"></svg></div>
+          <div class="ctrl-bar">
+            <div class="slider-wrap"><span style="font-size:13px; font-weight:700;">转动木条 <span class="math">a</span>（<span class="math-op">∠</span>1）</span><input id="p2-ang" type="range" min="35" max="115" step="1" value="85" aria-label="木条a角度"><span id="p2-ang-v" class="slider-badge">85°</span></div>
+            <button type="button" class="chip-btn p2-hl active" data-hl="corr">高亮：同位角</button>
+            <button type="button" class="chip-btn p2-hl" data-hl="alt">高亮：内错角</button>
+            <button type="button" class="chip-btn p2-hl" data-hl="same">高亮：同旁内角</button>
+          </div>
+          <div id="p2-fb" class="feedback-bar">继续转动木条 a，当同位角相等时看看会发生什么！</div>
+        </div>
+      </div>
+
+      <!-- 6.4.4 Mystery Sum before Aux Line -->
+      <div id="s64-2" class="sub-panel">
+        <div class="card">
+          <h2 class="card-title">6.4.4 悬念 · 弯折 3D 折叠灯臂，猜猜三个大角加起来是多少？ <span id="p4-sum-badge" class="pill-tag yellow">三和 = ???°</span></h2>
+          <p style="margin-top:0; font-size:14px;">左右弯折关节 <span class="math">E</span>，看着 <span class="math">∠B</span>、<span class="math">∠BED</span>、<span class="math">∠D</span> 三个角此消彼长——心算一下它们的和变不变？想好后点“添辅助线破译”！</p>
+          <div class="stage-box"><svg id="p4-svg" class="stage-svg" viewBox="0 0 640 215" role="img" aria-label="平行线拐点模型悬念实验"></svg></div>
+          <div class="ctrl-bar">
+            <div class="slider-wrap"><span style="font-size:13px; font-weight:700;">弯折关节 E</span><input id="p4-x" type="range" min="260" max="500" step="5" value="410" aria-label="弯折关节E"></div>
+            <button type="button" id="p4-aux" class="act-btn primary">添加辅助线 <span class="math">EG</span> <span class="math-op">∥</span> <span class="math">AB</span> 破译总和</button>
+          </div>
+          <div id="p4-fb" class="feedback-bar hint">先心算一下图里三个角的和！再点击按钮看看过拐点作平行线如何一秒破案！</div>
+        </div>
+      </div>
+
+      <!-- 6.4 DEBUG MISSION -->
+      <div id="s64-bug" class="sub-panel">
+        <div class="card">
+          <h2 class="card-title">6.4 3D 打印机排错工程师：修复平行导轨与拐点故障 <span id="b64-badge" class="pill-tag coral">已修复 0 / 2</span></h2>
+          <div id="b64-1" class="bug-card">
+            <div style="font-weight:700; font-size:14px;">Bug #1（同旁内角误判）：程序测到一对同旁内角都是 <math><mn>70</mn><mo>°</mo></math>（相等），就判定 <math><mi>a</mi><mo>∥</mo><mi>b</mi></math> 放行打印，结果导轨相交撞车!</div>
+            <div class="choice-row">
+              <button type="button" class="choice-btn xbug-btn" data-grp="b64" data-id="1" data-ok="1">修正判定条件：同旁内角必须<strong>互补</strong>（和为 <math><mn>180</mn><mo>°</mo></math>，另一角应为 <math><mn>110</mn><mo>°</mo></math>）</button>
+              <button type="button" class="choice-btn xbug-btn" data-grp="b64" data-id="1" data-ok="0">只要同旁内角相等就能平行</button>
+            </div>
+          </div>
+          <div id="b64-2" class="bug-card">
+            <div style="font-weight:700; font-size:14px;">Bug #2（折叠灯臂折断）：平行导轨 <math><mi>A</mi><mi>B</mi><mo>∥</mo><mi>C</mi><mi>D</mi></math> 间拐点满足 <math><mo>∠</mo><mi>B</mi><mo>=</mo><mn>130</mn><mo>°</mo></math>、<math><mo>∠</mo><mi>D</mi><mo>=</mo><mn>140</mn><mo>°</mo></math>，程序却把 <math><mo>∠</mo><mi>B</mi><mi>E</mi><mi>D</mi></math> 算成了 <math><mn>50</mn><mo>°</mo></math>!</div>
+            <div class="choice-row">
+              <button type="button" class="choice-btn xbug-btn" data-grp="b64" data-id="2" data-ok="0">改为 <math><mn>140</mn><mo>°</mo><mo>−</mo><mn>130</mn><mo>°</mo><mo>=</mo><mn>10</mn><mo>°</mo></math></button>
+              <button type="button" class="choice-btn xbug-btn" data-grp="b64" data-id="2" data-ok="1">过 <math><mi>E</mi></math> 作平行线得三和 <math><mn>360</mn><mo>°</mo></math>，故 <math><mo>∠</mo><mi>B</mi><mi>E</mi><mi>D</mi><mo>=</mo><mn>360</mn><mo>°</mo><mo>−</mo><mn>130</mn><mo>°</mo><mo>−</mo><mn>140</mn><mo>°</mo><mo>=</mo><mn>90</mn><mo>°</mo></math></button>
+            </div>
+          </div>
+          <div id="b64-fb" class="feedback-bar">请修复以上 2 个平行线判定与性质故障!</div>
+        </div>
+      </div>
+
+      <!-- 6.4 STANDALONE ILLUSTRATED SCIENCE PAGE -->
+      <div id="s64-3" class="sub-panel">
+        <div class="card">
+          <h2 class="card-title">6.4 数学科普与知识联结专页 · 灭点透视、莫尔光刻与测地球周长 <span class="pill-tag">6.4.1–6.4.4 完整读本</span></h2>
+          <div class="portrait-card">
+            <img class="portrait-img" src="./a1378ff5f4963979.jpg" alt="古希腊学者埃拉托色尼头像">
+            <div>
+              <div class="portrait-name">埃拉托色尼（Eratosthenes，约公元前 276—前 194 年）</div>
+              <p class="portrait-bio">古希腊亚历山大图书馆馆长，地理学之父.公元前 240 年，他仅凭夏至正午塞尼井底无影、亚历山大城方尖碑 7.2° 影角，利用平行太阳光线“内错角相等”，推算出地球周长约 40,000 公里，误差不到 2%！</p>
+            </div>
+          </div>
+          <div class="sci-figure">
+            <svg viewBox="0 0 600 185" xmlns="http://www.w3.org/2000/svg">
+              <line x1="560" y1="54" x2="290" y2="54" stroke="#EAB308" stroke-width="2.4"/>
+              <polygon points="355,54 369,48 369,60" fill="#EAB308"/>
+              <line x1="560" y1="108" x2="215" y2="108" stroke="#EAB308" stroke-width="2.4"/>
+              <polygon points="355,108 369,102 369,114" fill="#EAB308"/>
+              <text x="548" y="42" text-anchor="end" font-size="11.5" font-weight="700" fill="#B78A1E">平行太阳光线</text>
+              <circle cx="215" cy="108" r="68" fill="#EEF5F8" stroke="#3B82A0" stroke-width="2"/>
+              <circle cx="215" cy="108" r="4" fill="#1F2D3D"/><text x="198" y="126" font-size="11.5" font-weight="700">地心 O</text>
+              <line x1="215" y1="108" x2="283" y2="108" stroke="#1F2D3D" stroke-width="1.8" stroke-dasharray="4 3"/>
+              <circle cx="283" cy="108" r="4.5" fill="#3D9970"/><text x="292" y="124" font-size="11" fill="#246A4B" font-weight="700">塞尼（直射井底）</text>
+              <line x1="215" y1="108" x2="298" y2="38" stroke="#1F2D3D" stroke-width="2"/>
+              <circle cx="267" cy="64" r="4.5" fill="#EB8078"/><text x="296" y="34" font-size="11" fill="#B43C34" font-weight="700">亚历山大城方尖碑（影角 7.2°）</text>
+              <text x="234" y="102" font-size="11.5" fill="#B43C34" font-weight="700">7.2°</text>
+              <text x="295" y="70" font-size="11.5" fill="#B43C34" font-weight="700">7.2°</text>
+              <rect x="394" y="124" width="192" height="50" rx="6" fill="#FDF7E2" stroke="#EAD07D"/>
+              <text x="490" y="144" text-anchor="middle" font-size="11" font-weight="700">两直线平行，内错角相等</text>
+              <text x="490" y="164" text-anchor="middle" font-size="11" fill="#8A6500" font-weight="700">周长 ≈ 800 × 50 = 40000 km</text>
+            </svg>
+            <div class="sci-caption">图 6：埃拉托色尼利用“两直线平行，内错角相等”推算地球周长</div>
+          </div>
+          <p><strong>芯片光刻机的莫尔平行度检测 &amp; 铁轨灭点：</strong>在纳米级芯片制造中，工程师把两片平行光栅叠在一起，哪怕只偏 0.01°，莫尔条纹就会放大成肉眼可见的斜纹；而在三维世界中平行的铁轨，投影到二维画布汇聚为“灭点”，催生了射影几何与 3D 游戏渲染.</p>
+          <div class="link-callout">
+            <strong>6.4 知识联结：</strong>掌握“过拐点作辅助平行线”与“判定（由角定线）vs 性质（由线定角）”的互逆逻辑，八年级就能一行证明<strong>三角形内角和等于 180°</strong>！
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 6.5 ==================== -->
+    <section id="sec-65" class="section-view">
+      <div class="stepper-bar">
+        <div class="stepper-steps">
+          <button type="button" class="step-pill s65-tab active" data-p="s65-0"><span class="step-num">1</span> 6.5 蜂巢对角线 &amp; 先猜后切披萨</button>
+          <button type="button" class="step-pill s65-tab" data-p="s65-bug"><span class="step-num">修</span> 6.5 修复打印故障</button>
+          <button type="button" class="step-pill s65-tab sci-pill" data-p="s65-1"><span class="step-num">读</span> 6.5 蜂窝猜想图文科普专页</button>
+        </div>
+      </div>
+
+      <div id="s65-0" class="sub-panel active">
+        <div class="grid-2">
+          <div class="card">
+            <h2 class="card-title">6.5 探索 A · 蜂巢正多边形弦线图腾 <span id="poly-badge" class="pill-tag yellow">正 6 边形</span></h2>
+            <div class="stage-box"><svg id="poly-svg" class="stage-svg" viewBox="0 0 420 230" role="img" aria-label="正多边形对角线与三角形分割"></svg></div>
+            <div class="ctrl-bar">
+              <div class="slider-wrap"><span style="font-size:12.5px; font-weight:700;">边数 <span class="math">n</span></span><input id="poly-n" type="range" min="3" max="12" step="1" value="6" aria-label="多边形边数"><span id="poly-n-v" class="slider-badge">6 边形</span></div>
+              <button type="button" class="chip-btn poly-m active" data-m="one">1 顶点剪三角形</button>
+              <button type="button" class="chip-btn poly-m" data-m="all">连满弦线对角线</button>
+            </div>
+            <div id="poly-fb" class="feedback-bar ok">正 6 边形：剪成 4 个三角形（n−2），连满所有对角线共 9 条！</div>
+          </div>
+
+          <!-- Mystery Predict-before-Cut Pizza Challenge! -->
+          <div class="card">
+            <h2 class="card-title">6.5 探索 B · 先猜后切：下一刀最多变几块？ <span id="cut-badge" class="pill-tag green">0 刀 → 1 块</span></h2>
+            <div class="stage-box"><svg id="cut-svg" class="stage-svg" viewBox="0 0 420 230" role="img" aria-label="直线分平面区域先猜后切实验"></svg></div>
+            <div id="cut-guess-box" style="margin-bottom:8px; font-size:13.5px; font-weight:700;">猜猜第 <span id="cut-next-k">1</span> 刀切下去，最多一共分成几块？</div>
+            <div id="cut-choices" class="choice-row" style="margin-top:0; margin-bottom:8px;"></div>
+            <div class="ctrl-bar">
+              <button type="button" id="cut-reset" class="act-btn secondary">还原整张饼</button>
+              <span id="cut-seq" style="font-size:13px; font-weight:700;">已解锁序列：1</span>
+            </div>
+            <div id="cut-fb" class="feedback-bar hint">先点击上方数字猜一猜，猜完立刻落刀验证！</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6.5 DEBUG MISSION -->
+      <div id="s65-bug" class="sub-panel">
+        <div class="card">
+          <h2 class="card-title">6.5 3D 打印机排错工程师：修复蜂巢对角线与切面故障 <span id="b65-badge" class="pill-tag coral">已修复 0 / 2</span></h2>
+          <div id="b65-1" class="bug-card">
+            <div style="font-weight:700; font-size:14px;">Bug #1（对角线重复堵料）：程序员按 <math><mn>6</mn><mo>×</mo><mn>3</mn><mo>=</mo><mn>18</mn></math> 条生成正六边形对角线，结果每条线被喷头重复打了两遍!</div>
+            <div class="choice-row">
+              <button type="button" class="choice-btn xbug-btn" data-grp="b65" data-id="1" data-ok="1">除以 2 去重：<math><mfrac><mrow><mi>n</mi><mo>(</mo><mi>n</mi><mo>−</mo><mn>3</mn><mo>)</mo></mrow><mn>2</mn></mfrac><mo>=</mo><mfrac><mrow><mn>6</mn><mo>×</mo><mn>3</mn></mrow><mn>2</mn></mfrac><mo>=</mo><mn>9</mn></math> 条</button>
+              <button type="button" class="choice-btn xbug-btn" data-grp="b65" data-id="1" data-ok="0">改为 <math><mn>6</mn><mo>−</mo><mn>2</mn><mo>=</mo><mn>4</mn></math> 条</button>
+            </div>
+          </div>
+          <div id="b65-2" class="bug-card">
+            <div style="font-weight:700; font-size:14px;">Bug #2（激光切片块数误判）：程序估算 4 条直线最多把圆饼切成 <math><mn>2</mn><mo>×</mo><mn>4</mn><mo>=</mo><mn>8</mn></math> 块，导致分拣机械臂漏捡零件!</div>
+            <div class="choice-row">
+              <button type="button" class="choice-btn xbug-btn" data-grp="b65" data-id="2" data-ok="0">改成 <math><mn>4</mn><mo>+</mo><mn>4</mn><mo>=</mo><mn>8</mn></math> 块</button>
+              <button type="button" class="choice-btn xbug-btn" data-grp="b65" data-id="2" data-ok="1">按递推公式 <math><mn>1</mn><mo>+</mo><mfrac><mrow><mi>n</mi><mo>(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow><mn>2</mn></mfrac><mo>=</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>4</mn><mo>=</mo><mn>11</mn></math> 块</button>
+            </div>
+          </div>
+          <div id="b65-fb" class="feedback-bar">请修复以上 2 个多边形与切面故障!</div>
+        </div>
+      </div>
+
+      <!-- 6.5 STANDALONE ILLUSTRATED SCIENCE PAGE -->
+      <div id="s65-1" class="sub-panel">
+        <div class="card">
+          <h2 class="card-title">6.5 数学科普与知识联结专页 · 蜂窝猜想与 3D 打印蜂窝填充 <span class="pill-tag yellow">自然演化 × 工业制造</span></h2>
+          <p>为什么蜜蜂经过亿万年演化只造正六边形蜂巢，而现代 3D 打印机切片软件里最经典的抗压省料内部结构也是“蜂窝填充”？早在公元 4 世纪帕普斯就提出“<strong>蜂窝猜想</strong>”，直到 1999 年美国数学家黑尔斯才用 19 页论文彻底证明：在能够密铺平面的正多边形中，面积相同时<strong>正六边形周长最短</strong>！蜜蜂最省蜂蜡，3D 打印机最省耗材且最抗压.</p>
+          <div class="sci-figure">
+            <svg viewBox="0 0 600 165" xmlns="http://www.w3.org/2000/svg">
+              <rect x="16" y="14" width="176" height="136" rx="8" fill="#FFFFFF" stroke="#DDD8CE"/>
+              <polygon points="104,34 52,114 156,114" fill="#FCECEB" stroke="#EB8078" stroke-width="2.4"/>
+              <text x="104" y="136" text-anchor="middle" font-size="11" font-weight="700" fill="#B43C34">正三角形 · 周长 4.56</text>
+              <rect x="212" y="14" width="176" height="136" rx="8" fill="#FFFFFF" stroke="#DDD8CE"/>
+              <rect x="262" y="38" width="76" height="76" fill="#EEF5F8" stroke="#3B82A0" stroke-width="2.4"/>
+              <text x="300" y="136" text-anchor="middle" font-size="11" font-weight="700" fill="#3B82A0">正方形 · 周长 4.00</text>
+              <rect x="408" y="14" width="176" height="136" rx="8" fill="#FDF7E2" stroke="#B78A1E" stroke-width="1.6"/>
+              <polygon points="496,34 536,56 536,98 496,120 456,98 456,56" fill="#EBF7F1" stroke="#3D9970" stroke-width="2.6"/>
+              <line x1="496" y1="34" x2="496" y2="120" stroke="#3D9970" stroke-width="1" stroke-dasharray="3 3"/>
+              <line x1="536" y1="56" x2="456" y2="98" stroke="#3D9970" stroke-width="1" stroke-dasharray="3 3"/>
+              <line x1="536" y1="98" x2="456" y2="56" stroke="#3D9970" stroke-width="1" stroke-dasharray="3 3"/>
+              <text x="496" y="136" text-anchor="middle" font-size="11" font-weight="700" fill="#246A4B">正六边形 · 周长 3.72（最省料！）</text>
+            </svg>
+            <div class="sci-caption">图 7：当面积同为 1 时，三种密铺正多边形的周长对比</div>
+          </div>
+          <div class="link-callout">
+            <strong>6.5 全章收官知识联结：</strong>沿对角线剪成 <span class="math">n−2</span> 个三角形直通多边形内角和公式 <span class="math">(n−2)×180°</span>，外角和恒为 360°；“直线切平面”则与 6.1.1“<span class="math">n</span> 点连线”遥相呼应，完成全章数形结合闭环！
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION LAB (MOIRE + BOOKMARK + QUIZ) ==================== -->
+    <section id="sec-lab" class="section-view">
+      <div class="stepper-bar">
+        <div class="stepper-steps">
+          <button type="button" class="step-pill lab-tab active" data-p="lab-0"><span class="step-num">1</span> 莫尔光栅光学艺术</button>
+          <button type="button" class="step-pill lab-tab" data-p="lab-1"><span class="step-num">2</span> 1:1 书签画板 &amp; 质检</button>
+          <button type="button" class="step-pill lab-tab" data-p="lab-2"><span class="step-num">3</span> 全章随堂快测</button>
+        </div>
+      </div>
+
+      <div id="lab-0" class="sub-panel active">
+        <div class="card">
+          <h2 class="card-title">莫尔光栅实验室：两片纯直线 3D 打印薄片，为何会“流动”？ <span id="mo-badge" class="pill-tag yellow">拖动上层光栅探索！</span></h2>
+          <div class="kpi-row">
+            <div class="kpi-box"><div class="kpi-label">光栅结构</div><div id="mo-k1" class="kpi-val">双层平行直线光栅</div><div class="kpi-sub">每层全由等距平行线段组成</div></div>
+            <div class="kpi-box"><div class="kpi-label">上层相对姿态</div><div id="mo-k2" class="kpi-val">θ = 6° · 偏移 (0, 0)</div><div class="kpi-sub">可在画布内直接拖动</div></div>
+            <div class="kpi-box"><div class="kpi-label">光学现象</div><div id="mo-k3" class="kpi-val">涌现宽阔干涉条纹</div><div class="kpi-sub">角度越小条纹越宽</div></div>
+          </div>
+          <div class="canvas-stage">
+            <canvas id="moire-canvas" class="true-canvas" width="640" height="300" style="width:640px; aspect-ratio:640/300; cursor:grab;"></canvas>
+          </div>
+          <div class="ctrl-bar">
+            <button type="button" class="chip-btn mo-mode active" data-mode="parallel">① 平行直线光栅</button>
+            <button type="button" class="chip-btn mo-mode" data-mode="rays">② 放射射线星芒</button>
+            <button type="button" class="chip-btn mo-mode" data-mode="secret">③ 盲盒：平行密码解锁</button>
+            <button type="button" id="mo-auto" class="act-btn secondary">自动微移</button>
+            <button type="button" id="mo-reset" class="act-btn secondary">归零对齐</button>
+          </div>
+          <div class="ctrl-bar" style="margin-top:8px;">
+            <div class="slider-wrap"><span style="font-size:13px; font-weight:700;">上层旋转角 <span class="math">θ</span></span><input id="mo-angle" type="range" min="-25" max="25" step="1" value="6" aria-label="上层旋转角"><span id="mo-angle-val" class="slider-badge">+6°</span></div>
+            <div class="slider-wrap"><span style="font-size:13px; font-weight:700;">线距密度</span><input id="mo-pitch" type="range" min="8" max="20" step="1" value="12" aria-label="线距密度"><span id="mo-pitch-val" class="slider-badge">12 px</span></div>
+          </div>
+          <div id="mo-fb" class="feedback-bar hint">按住画布拖动上层 3D 打印薄片！3D 实操参数：每片厚 0.8 mm、线宽/缝宽各 1.2 mm.</div>
+        </div>
+      </div>
+
+      <div id="lab-1" class="sub-panel">
+        <div class="grid-2">
+          <div class="card">
+            <h2 class="card-title">1:1 比例 3D 浮雕书签画板 <span class="pill-tag">每格 1 cm 正方形</span></h2>
+            <div class="canvas-stage" style="padding:8px;">
+              <canvas id="bm-canvas" class="true-canvas" width="520" height="280" style="width:520px; aspect-ratio:520/280;"></canvas>
+            </div>
+            <div class="ctrl-bar">
+              <button type="button" class="chip-btn bm-tool active" data-tool="segment">画线段</button>
+              <button type="button" class="chip-btn bm-tool" data-tool="ray">画射线</button>
+              <button type="button" class="chip-btn bm-tool" data-tool="line">画直线</button>
+              <button type="button" id="bm-undo" class="act-btn secondary">撤销</button>
+              <button type="button" id="bm-clear" class="act-btn secondary">清空</button>
+            </div>
+            <div id="bm-status" style="font-size:13px; color:var(--ink-muted); margin-top:8px;">当前模式：线段（请点击起点和终点）</div>
+          </div>
+          <div class="card">
+            <h2 class="card-title">同桌“3D 打印质检员”勾选表 <span id="qc-badge" class="pill-tag coral">待验收 0 / 3</span></h2>
+            <label class="qc-item"><input type="checkbox" class="qc-box"><div><strong>第 1 关 · 少打洞，多拉线</strong><br><span style="font-size:13px;">4 个洞没有 3 点共线，连出了全部 6 条不同直线.</span></div></label>
+            <label class="qc-item"><input type="checkbox" class="qc-box"><div><strong>第 2 关 · 省料浮雕桥</strong><br><span style="font-size:13px;">用直尺连线段 <span class="math">PQ</span> 与 <span class="math">QR</span>，总耗材 ≤ 30 cm，距离是带单位的数.</span></div></label>
+            <label class="qc-item"><input type="checkbox" class="qc-box"><div><strong>第 3 关 · 找准十字路口</strong><br><span style="font-size:13px;">两光束笔直且唯一交于 <span class="math">O</span>，射线端点字母写在前面没写反.</span></div></label>
+            <div id="qc-result" class="feedback-bar">逐项核对以上 3 条数学硬标准，全部通过即可排队 3D 打印！</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="lab-2" class="sub-panel">
+        <div class="card">
+          <h2 class="card-title">第六章全章随堂分层快测 <span id="quiz-score" class="pill-tag green">已答对 0 / 6</span></h2>
+          <div id="quiz-list"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* ================= 1. NAVIGATION, SUB-TABS & DRAWER ================= */
+    const tabBtns = Array.from(document.querySelectorAll('.nav-tab'));
+    const sections = Array.from(document.querySelectorAll('.section-view'));
+    const stepPills = Array.from(document.querySelectorAll('#sec-61 .step-pill'));
+    const stepPanels = [0, 1, 2, 3, 4, 5, 6, 7].map(i => document.getElementById(`s61-${i}`));
+    const s61Prev = document.getElementById('s61-prev');
+    const s61Next = document.getElementById('s61-next');
+    let curStep = 0;
+
+    function activateTab(tabId) {
+      tabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      sections.forEach(s => s.classList.toggle('active', s.id === tabId));
+      if (tabId === 'sec-63') drawGridPerp();
+      if (tabId === 'sec-lab') { drawMoire(); drawBookmark(); }
+    }
+    tabBtns.forEach(btn => btn.addEventListener('click', () => activateTab(btn.dataset.tab)));
+
+    function bindSubTabs(selector) {
+      const btns = Array.from(document.querySelectorAll(selector));
+      btns.forEach(b => b.addEventListener('click', () => {
+        btns.forEach(x => x.classList.toggle('active', x === b));
+        btns.forEach(x => document.getElementById(x.dataset.p).classList.toggle('active', x === b));
+        if (b.dataset.p === 's63-1') drawGridPerp();
+        if (b.dataset.p === 'lab-0') drawMoire();
+        if (b.dataset.p === 'lab-1') drawBookmark();
+      }));
+    }
+    bindSubTabs('.s62-tab'); bindSubTabs('.s63-tab'); bindSubTabs('.s64-tab'); bindSubTabs('.s65-tab'); bindSubTabs('.lab-tab');
+
+    function goStep(idx) {
+      curStep = Math.max(0, Math.min(stepPanels.length - 1, idx));
+      stepPanels.forEach((p, i) => p.classList.toggle('active', i === curStep));
+      stepPills.forEach((pill, i) => { pill.classList.toggle('active', i === curStep); pill.classList.toggle('done', i < curStep); });
+      s61Prev.disabled = curStep === 0;
+      s61Next.textContent = curStep === stepPanels.length - 1 ? '进入 6.2 →' : '下一页 →';
+      if (curStep === 2) drawM3();
+      if (curStep === 3) drawG1();
+      if (curStep === 6) renderSegLab();
+    }
+    stepPills.forEach(p => p.addEventListener('click', () => goStep(parseInt(p.dataset.step, 10))));
+    s61Prev.addEventListener('click', () => goStep(curStep - 1));
+    s61Next.addEventListener('click', () => { if (curStep < stepPanels.length - 1) goStep(curStep + 1); else activateTab('sec-62'); });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (document.getElementById('sec-61').classList.contains('active')) {
+        if (e.key === 'ArrowRight' && curStep < stepPanels.length - 1) { goStep(curStep + 1); return; }
+        if (e.key === 'ArrowLeft' && curStep > 0) { goStep(curStep - 1); return; }
+      }
+      const idx = tabBtns.findIndex(b => b.classList.contains('active'));
+      if (e.key === 'ArrowRight' && idx < tabBtns.length - 1) activateTab(tabBtns[idx + 1].dataset.tab);
+      if (e.key === 'ArrowLeft' && idx > 0) activateTab(tabBtns[idx - 1].dataset.tab);
+    });
+
+    document.querySelectorAll('.rev-btn').forEach(btn => btn.addEventListener('click', () => {
+      const box = document.getElementById(btn.dataset.target);
+      const open = box.classList.toggle('revealed');
+      btn.textContent = open ? '收起结论' : '揭晓结论';
+    }));
+
+    const drawerBg = document.getElementById('drawer-backdrop');
+    document.getElementById('btn-drawer').addEventListener('click', () => drawerBg.classList.add('open'));
+    document.getElementById('btn-drawer-close').addEventListener('click', () => drawerBg.classList.remove('open'));
+    drawerBg.addEventListener('click', (e) => { if (e.target === drawerBg) drawerBg.classList.remove('open'); });
+
+    const btnProj = document.getElementById('btn-proj');
+    btnProj.addEventListener('click', () => {
+      document.body.classList.toggle('projection-mode'); btnProj.classList.toggle('active');
+      if (document.body.classList.contains('projection-mode') && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+      else if (!document.body.classList.contains('projection-mode') && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    });
+
+    const timerPop = document.getElementById('timer-popover'), timerDisp = document.getElementById('timer-display'), timerToggle = document.getElementById('btn-timer-toggle');
+    let timerTotal = 300, timerLeft = 300, timerId = null;
+    function fmtTime(sec) { return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`; }
+    function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } timerToggle.textContent = '开始'; }
+    document.getElementById('btn-timer').addEventListener('click', () => timerPop.classList.toggle('open'));
+    document.getElementById('btn-timer-close').addEventListener('click', () => timerPop.classList.remove('open'));
+    document.querySelectorAll('.timer-preset').forEach(b => b.addEventListener('click', () => { stopTimer(); timerTotal = parseInt(b.dataset.sec, 10); timerLeft = timerTotal; timerDisp.textContent = fmtTime(timerLeft); }));
+    timerToggle.addEventListener('click', () => {
+      if (timerId) { stopTimer(); return; }
+      if (timerLeft <= 0) timerLeft = timerTotal;
+      timerToggle.textContent = '暂停';
+      timerId = setInterval(() => { timerLeft = Math.max(0, timerLeft - 1); timerDisp.textContent = fmtTime(timerLeft); if (timerLeft === 0) stopTimer(); }, 1000);
+    });
+    document.getElementById('btn-timer-reset').addEventListener('click', () => { stopTimer(); timerLeft = timerTotal; timerDisp.textContent = fmtTime(timerLeft); });
+
+    /* ================= 2. 6.1.1 MISSIONS (TRUE 1:1 GRIDS) ================= */
+    const m1Scan = document.getElementById('m1-scan');
+    function renderM1() {
+      const pct = parseInt(m1Scan.value, 10);
+      document.getElementById('m1-scan-val').textContent = `${pct}%`;
+      const w = Math.max(0, Math.round(245 * (1 - pct / 100)));
+      document.getElementById('m1-shutter-l').setAttribute('width', w);
+      document.getElementById('m1-shutter-r').setAttribute('x', 640 - w);
+      document.getElementById('m1-shutter-r').setAttribute('width', w);
+      document.getElementById('m1-mask-l').style.display = w > 75 ? '' : 'none';
+      document.getElementById('m1-mask-r').style.display = w > 75 ? '' : 'none';
+      if (pct >= 90) { document.getElementById('m1-quiz').style.display = 'block'; document.getElementById('m1-badge').textContent = '视野已打开！请配对'; }
+    }
+    m1Scan.addEventListener('input', renderM1);
+    document.getElementById('m1-reset').addEventListener('click', () => { m1Scan.value = 0; document.getElementById('m1-quiz').style.display = 'none'; renderM1(); });
+    document.querySelectorAll('.m1-ans').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('.m1-ans').forEach(x => x.classList.remove('correct', 'wrong'));
+      const ok = b.dataset.ok === '1'; b.classList.add(ok ? 'correct' : 'wrong');
+      const fb = document.getElementById('m1-fb'); fb.style.display = 'block'; fb.className = `feedback-bar ${ok ? 'ok' : 'err'}`;
+      fb.textContent = ok ? '✓ 破译成功！端点 O 必须写在前面，所以是“射线 OM”！' : '× 再看端点红点在哪里？射线必须把端点字母 O 写在前面！';
+    }));
+    renderM1();
+
+    const m2Svg = document.getElementById('m2-svg'), m2Rod = document.getElementById('m2-rod'), m2RodExt = document.getElementById('m2-rod-ext'), m2PinLayer = document.getElementById('m2-pin-layer');
+    let m2Locked = false, m2LockedAng = -Math.PI / 2, m2Phase = 0, m2Pins = [];
+    function renderM2Rod(ang) {
+      const ax = 320, ay = 206, len = 176, x2 = ax + Math.cos(ang) * len, y2 = ay + Math.sin(ang) * len;
+      m2Rod.setAttribute('x2', x2.toFixed(1)); m2Rod.setAttribute('y2', y2.toFixed(1));
+      m2RodExt.setAttribute('x1', (ax - Math.cos(ang) * 24).toFixed(1)); m2RodExt.setAttribute('y1', (ay - Math.sin(ang) * 24).toFixed(1));
+      m2RodExt.setAttribute('x2', (ax + Math.cos(ang) * (len + 18)).toFixed(1)); m2RodExt.setAttribute('y2', (ay + Math.sin(ang) * (len + 18)).toFixed(1));
+      document.getElementById('m2-ang').textContent = m2Locked ? `已锁死在 ${((-ang) * 180 / Math.PI).toFixed(1)}°` : `实时角度 ${((-ang) * 180 / Math.PI).toFixed(1)}°`;
+    }
+    function redrawM2Pins() {
+      m2PinLayer.innerHTML = m2Pins.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="7" fill="${p.hit ? '#3D9970' : '#EB8078'}" stroke="#FFFFFF" stroke-width="2"/><text x="${(p.x + 10).toFixed(1)}" y="${(p.y + 4).toFixed(1)}" font-size="12.5" fill="${p.hit ? '#246A4B' : '#B43C34'}" font-weight="700">${p.lbl}</text>`).join('');
+    }
+    m2Svg.addEventListener('click', (e) => {
+      const r = m2Svg.getBoundingClientRect(), x = (e.clientX - r.left) * (640 / r.width), y = (e.clientY - r.top) * (245 / r.height);
+      const dx = x - 320, dy = y - 206, dist = Math.hypot(dx, dy); if (dist < 22) return;
+      const ang = Math.atan2(dy, dx), inFan = ang < -0.58 && ang > -Math.PI + 0.58 && dist <= 200;
+      if (!m2Locked) {
+        if (inFan) {
+          m2Locked = true; m2LockedAng = ang; m2Pins.push({ x, y, hit: true, lbl: '钉 B（锁死）' }); renderM2Rod(m2LockedAng);
+          document.getElementById('m2-badge').className = 'pill-tag green'; document.getElementById('m2-badge').textContent = '✓ 已用 2 颗钉锁死！';
+          document.getElementById('m2-state').textContent = '纹丝不动！';
+        } else { m2Pins.push({ x, y, hit: false, lbl: '空钉' }); }
+      } else {
+        const pd = Math.abs(Math.sin(ang - m2LockedAng) * dist);
+        m2Pins.push({ x, y, hit: pd < 16, lbl: pd < 16 ? '多余钉（斜度未变）' : '偏离主轴' });
+        document.getElementById('m2-extra').textContent = pd < 16 ? '斜度完全没变！' : '直杆无法拐弯穿过！';
+      }
+      document.getElementById('m2-pins').textContent = `${m2Pins.length + 1} 颗`;
+      redrawM2Pins();
+    });
+    document.getElementById('m2-reset').addEventListener('click', () => { m2Locked = false; m2Pins = []; redrawM2Pins(); document.getElementById('m2-badge').className = 'pill-tag coral'; document.getElementById('m2-badge').textContent = '雕塑晃动中！'; document.getElementById('m2-pins').textContent = '1 颗（钉 A）'; document.getElementById('m2-state').textContent = '失稳摇摆中'; });
+
+    /* TRUE 1:1 SQUARE GRID FOR 12cm CHALLENGE: 40px x 40px = 1cm x 1cm */
+    const m3Canvas = document.getElementById('m3-canvas'), m3Ctx = m3Canvas.getContext('2d');
+    const M3_STEP = 40;
+    const A_PT = { x: 80, y: 160 }, B_PT = { x: 560, y: 160 }; // Exactly 12 squares = 480px!
+    let m3Drawing = false, m3Path = [], m3Best = Infinity, m3Tries = 0, m3ShowLaser = false;
+    function drawM3() {
+      const w = m3Canvas.width, h = m3Canvas.height;
+      m3Ctx.clearRect(0, 0, w, h); m3Ctx.fillStyle = '#FAF8F3'; m3Ctx.fillRect(0, 0, w, h);
+      // True 1:1 40x40 square grid
+      m3Ctx.strokeStyle = '#DCE2E8'; m3Ctx.lineWidth = 1;
+      for (let x = 0; x <= w; x += M3_STEP) { m3Ctx.beginPath(); m3Ctx.moveTo(x, 0); m3Ctx.lineTo(x, h); m3Ctx.stroke(); }
+      for (let y = 0; y <= h; y += M3_STEP) { m3Ctx.beginPath(); m3Ctx.moveTo(0, y); m3Ctx.lineTo(w, y); m3Ctx.stroke(); }
+      // Highlight 1cm x 1cm unit square at top-left
+      m3Ctx.fillStyle = 'rgba(245, 214, 111, 0.45)'; m3Ctx.fillRect(40, 40, 40, 40);
+      m3Ctx.strokeStyle = '#B78A1E'; m3Ctx.lineWidth = 1.6; m3Ctx.strokeRect(40, 40, 40, 40);
+      m3Ctx.fillStyle = '#8A6500'; m3Ctx.font = 'bold 12px sans-serif';
+      m3Ctx.fillText('1 cm', 47, 34); m3Ctx.fillText('1 cm', 86, 64);
+      m3Ctx.fillStyle = '#475569'; m3Ctx.font = 'bold 12.5px sans-serif';
+      m3Ctx.fillText('前提：每个小方格边长均为 1 cm（A 与 B 横向正好相隔 12 格）', 150, 32);
+
+      if (m3ShowLaser) {
+        m3Ctx.strokeStyle = '#3D9970'; m3Ctx.lineWidth = 4;
+        m3Ctx.beginPath(); m3Ctx.moveTo(A_PT.x, A_PT.y); m3Ctx.lineTo(B_PT.x, B_PT.y); m3Ctx.stroke();
+        m3Ctx.fillStyle = '#1E5D3F'; m3Ctx.font = 'bold 13.5px sans-serif';
+        m3Ctx.fillText('激光拉直线段 AB = 12.0 cm（12 格，绝对最短！）', 180, 146);
+      }
+      if (m3Path.length > 1) {
+        m3Ctx.strokeStyle = '#EB8078'; m3Ctx.lineWidth = 3.5; m3Ctx.lineCap = 'round';
+        m3Ctx.beginPath(); m3Path.forEach((p, i) => i === 0 ? m3Ctx.moveTo(p.x, p.y) : m3Ctx.lineTo(p.x, p.y)); m3Ctx.stroke();
+      }
+      [A_PT, B_PT].forEach((pt, idx) => {
+        m3Ctx.fillStyle = '#3B82A0'; m3Ctx.beginPath(); m3Ctx.arc(pt.x, pt.y, 9, 0, Math.PI * 2); m3Ctx.fill();
+        m3Ctx.strokeStyle = '#FFFFFF'; m3Ctx.lineWidth = 2.5; m3Ctx.stroke();
+        m3Ctx.fillStyle = '#1F2D3D'; m3Ctx.font = 'italic bold 16px "Times New Roman"';
+        m3Ctx.fillText(idx === 0 ? 'A' : 'B', idx === 0 ? pt.x - 24 : pt.x + 14, pt.y + 6);
+      });
+    }
+    function m3Pos(e) { const r = m3Canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) * (m3Canvas.width / r.width), y: (e.clientY - r.top) * (m3Canvas.height / r.height) }; }
+    m3Canvas.addEventListener('pointerdown', (e) => { const p = m3Pos(e); if (Math.hypot(p.x - A_PT.x, p.y - A_PT.y) > 42) { document.getElementById('m3-msg').textContent = '请从左蓝点 A 按住开始画！'; return; } m3Drawing = true; m3Path = [A_PT, p]; m3Canvas.setPointerCapture(e.pointerId); drawM3(); });
+    m3Canvas.addEventListener('pointermove', (e) => { if (!m3Drawing) return; m3Path.push(m3Pos(e)); drawM3(); });
+    m3Canvas.addEventListener('pointerup', () => {
+      if (!m3Drawing) return; m3Drawing = false;
+      if (Math.hypot(m3Path[m3Path.length - 1].x - B_PT.x, m3Path[m3Path.length - 1].y - B_PT.y) > 45) { document.getElementById('m3-msg').textContent = '请一口气连到右边 B 点再松手！'; return; }
+      m3Path.push(B_PT); drawM3();
+      let px = 0; for (let i = 1; i < m3Path.length; i++) px += Math.hypot(m3Path[i].x - m3Path[i - 1].x, m3Path[i].y - m3Path[i - 1].y);
+      const cm = Math.max(12.01, px / M3_STEP); m3Tries++; if (cm < m3Best) m3Best = cm;
+      document.getElementById('m3-user-len').textContent = `${cm.toFixed(2)} cm`; document.getElementById('m3-user-g').textContent = `3D 耗材：${(cm * 0.15).toFixed(2)} g`;
+      document.getElementById('m3-best').textContent = `${m3Best.toFixed(2)} cm`; document.getElementById('m3-tries').textContent = `已尝试 ${m3Tries} 次`;
+      document.getElementById('m3-msg').textContent = `哇（${cm.toFixed(2)} cm），还是超了 12.00 cm！点击“激光拉直”对照！`;
+    });
+    document.getElementById('m3-laser').addEventListener('click', () => { m3ShowLaser = true; drawM3(); document.getElementById('m3-limit').textContent = '12.00 cm（1.80 g）'; document.getElementById('m3-badge').className = 'pill-tag green'; document.getElementById('m3-badge').textContent = '两点之间，线段最短！'; });
+    document.getElementById('m3-clear').addEventListener('click', () => { m3Path = []; m3ShowLaser = false; drawM3(); });
+    document.querySelectorAll('.m3-check').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('.m3-check').forEach(x => x.classList.remove('correct', 'wrong'));
+      const ok = b.dataset.ok === '1'; b.classList.add(ok ? 'correct' : 'wrong');
+      const fb = document.getElementById('m3-check-fb'); fb.style.display = 'block'; fb.className = `feedback-bar ${ok ? 'ok' : 'err'}`;
+      fb.textContent = ok ? '✓ 正确！线段是“图形”，距离是“线段的长度（带单位的数）”.' : '× 易错坑！线段是形，距离是数，不能混为一谈.';
+    }));
+    drawM3();
+
+    /* TRUE 1:1 SQUARE DOT GRID FOR 4-HOLE CODEX: 60px x 60px exact squares */
+    const g1Canvas = document.getElementById('g1-canvas'), g1Ctx = g1Canvas.getContext('2d');
+    let g1Pts = []; const unlockedCodex = new Set();
+    function getG1Grid() { const pts = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++) pts.push({ r, c, x: 40 + c * 60, y: 50 + r * 60 }); return pts; }
+    function uniqueLinesFrom(pts) {
+      const lines = [];
+      for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+        const p1 = pts[i], p2 = pts[j]; let a = p2.y - p1.y, b = p1.x - p2.x, c = p2.x * p1.y - p1.x * p2.y;
+        const n = Math.hypot(a, b) || 1; a /= n; b /= n; c /= n; if (a < -1e-6 || (Math.abs(a) <= 1e-6 && b < 0)) { a = -a; b = -b; c = -c; }
+        if (!lines.some(l => Math.abs(l.a - a) < 1e-3 && Math.abs(l.b - b) < 1e-3 && Math.abs(l.c - c) < 1e-3)) lines.push({ a, b, c, p1, p2 });
+      }
+      return lines;
+    }
+    function drawG1() {
+      const w = g1Canvas.width, h = g1Canvas.height; g1Ctx.clearRect(0, 0, w, h); g1Ctx.fillStyle = '#FAF8F3'; g1Ctx.fillRect(0, 0, w, h);
+      // Light 1:1 grid lines
+      g1Ctx.strokeStyle = '#E6E2DA'; g1Ctx.lineWidth = 1;
+      for (let c = 0; c < 7; c++) { g1Ctx.beginPath(); g1Ctx.moveTo(40 + c * 60, 20); g1Ctx.lineTo(40 + c * 60, 260); g1Ctx.stroke(); }
+      for (let r = 0; r < 4; r++) { g1Ctx.beginPath(); g1Ctx.moveTo(20, 50 + r * 60); g1Ctx.lineTo(420, 50 + r * 60); g1Ctx.stroke(); }
+      getG1Grid().forEach(p => { g1Ctx.fillStyle = '#94A3B8'; g1Ctx.beginPath(); g1Ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); g1Ctx.fill(); });
+      const lines = uniqueLinesFrom(g1Pts);
+      lines.forEach(l => { const dx = l.p2.x - l.p1.x, dy = l.p2.y - l.p1.y, len = Math.hypot(dx, dy) || 1; g1Ctx.strokeStyle = '#3B82A0'; g1Ctx.lineWidth = 2.4; g1Ctx.beginPath(); g1Ctx.moveTo(l.p1.x - dx / len * 600, l.p1.y - dy / len * 600); g1Ctx.lineTo(l.p1.x + dx / len * 600, l.p1.y + dy / len * 600); g1Ctx.stroke(); });
+      g1Pts.forEach((p, idx) => { g1Ctx.fillStyle = '#EB8078'; g1Ctx.beginPath(); g1Ctx.arc(p.x, p.y, 8, 0, Math.PI * 2); g1Ctx.fill(); g1Ctx.strokeStyle = '#FFFFFF'; g1Ctx.lineWidth = 2; g1Ctx.stroke(); g1Ctx.fillStyle = '#1F2D3D'; g1Ctx.font = 'italic bold 14px "Times New Roman"'; g1Ctx.fillText(['A','B','C','D'][idx], p.x + 10, p.y - 8); });
+      document.getElementById('g1-cur-txt').textContent = `已放 ${g1Pts.length} / 4 洞（${lines.length} 条直线）`;
+      if (g1Pts.length === 4 && [1, 4, 6].includes(lines.length)) {
+        const n = lines.length; unlockedCodex.add(n);
+        const slot = document.getElementById(`codex-${n}`); slot.classList.add('unlocked');
+        slot.querySelector('.codex-num').textContent = `${n} 条`;
+        slot.querySelector('.codex-lbl').textContent = { 1: '4点全共线', 4: '恰好3点共线', 6: '任意3点不共线' }[n];
+        document.getElementById('g1-badge').textContent = `已解锁 ${unlockedCodex.size} / 3`;
+        if (unlockedCodex.size === 3) { document.getElementById('g1-badge').className = 'pill-tag green'; document.getElementById('g1-fb').className = 'feedback-bar ok'; document.getElementById('g1-fb').textContent = '★ 全部 3 枚图鉴（1 / 4 / 6 条）集齐！'; }
+      }
+    }
+    g1Canvas.addEventListener('click', (e) => {
+      if (g1Pts.length >= 4) return;
+      const r = g1Canvas.getBoundingClientRect(), x = (e.clientX - r.left) * (g1Canvas.width / r.width), y = (e.clientY - r.top) * (g1Canvas.height / r.height);
+      let best = null, bd = Infinity; getG1Grid().forEach(p => { const d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; best = p; } });
+      if (best && !g1Pts.some(p => p.r === best.r && p.c === best.c)) { g1Pts.push(best); drawG1(); }
+    });
+    document.getElementById('g1-reset').addEventListener('click', () => { g1Pts = []; drawG1(); });
+    drawG1();
+
+    const fixedBugs = new Set();
+    document.querySelectorAll('.bug-fix').forEach(btn => btn.addEventListener('click', () => {
+      const bId = btn.dataset.bug, ok = btn.dataset.ok === '1', card = document.getElementById(`bug-${bId}`);
+      card.querySelectorAll('.bug-fix').forEach(x => x.classList.remove('correct', 'wrong'));
+      btn.classList.add(ok ? 'correct' : 'wrong');
+      if (ok) { fixedBugs.add(bId); card.classList.add('fixed'); document.getElementById('bug-badge').textContent = `已修复 ${fixedBugs.size} / 3`; if (fixedBugs.size === 3) { document.getElementById('bug-badge').className = 'pill-tag green'; document.getElementById('bug-fb').className = 'feedback-bar ok'; document.getElementById('bug-fb').textContent = '✓ 全部 3 个几何 Bug 修复完毕！'; } }
+    }));
+
+    /* 6.1.2 Compass & Magnet Midpoint */
+    const segSvg = document.getElementById('seg-svg'), segA = document.getElementById('seg-a'), segB = document.getElementById('seg-b');
+    let segMode = 'mid';
+    function renderSegLab() {
+      const a = parseInt(segA.value, 10), b = parseInt(segB.value, 10);
+      document.getElementById('seg-a-v').textContent = `${a} cm`; document.getElementById('seg-b-v').textContent = `${b} cm`;
+      const scale = 24, x0 = 64; let html = '';
+      if (segMode === 'mid') {
+        const ac = Math.min(180, b * 26), xA = 80, xB = 560, xC = xA + ac, xD = xB - ac, xM = (xA + xB) / 2;
+        html += `<text x="24" y="28" font-size="14" fill="#1F2D3D" font-weight="700">拖动滑块 b（改变 AC = BD = ${b} cm），盯紧绿色点 M 有没有动！</text>`;
+        html += `<line x1="${xA}" y1="115" x2="${xB}" y2="115" stroke="#1F2D3D" stroke-width="3.5"/>`;
+        html += `<line x1="${xA}" y1="115" x2="${xC}" y2="115" stroke="#3B82A0" stroke-width="6"/>`;
+        html += `<line x1="${xD}" y1="115" x2="${xB}" y2="115" stroke="#3B82A0" stroke-width="6"/>`;
+        [[xA, 'A', '#1F2D3D'], [xC, 'C', '#3B82A0'], [xM, 'M (CD中点)', '#3D9970'], [xD, 'D', '#3B82A0'], [xB, 'B', '#1F2D3D']].forEach(([px, l, col]) => {
+          html += `<circle cx="${px}" cy="115" r="6.5" fill="${col}" stroke="#FFFFFF" stroke-width="2"/><text x="${px}" y="144" text-anchor="middle" font-size="13" fill="${col}" font-weight="700">${l}</text>`;
+        });
+      } else {
+        const isAdd = segMode === 'add', res = isAdd ? a + b : Math.max(1, a - b);
+        const xB = x0 + a * scale, xEnd = isAdd ? xB + b * scale : xB - b * scale;
+        html += `<text x="24" y="28" font-size="14" fill="#1F2D3D" font-weight="700">无刻度圆规搬运：AB = ${a} cm，再向${isAdd ? '右顺延' : '左回截'} ${b} cm → ${res} cm</text>`;
+        html += `<line x1="${x0}" y1="125" x2="600" y2="125" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="4 4"/>`;
+        html += `<line x1="${x0}" y1="125" x2="${xB}" y2="125" stroke="#3B82A0" stroke-width="5"/>`;
+        html += `<line x1="${xB}" y1="125" x2="${xEnd}" y2="125" stroke="${isAdd ? '#3D9970' : '#EB8078'}" stroke-width="5"/>`;
+        html += `<circle cx="${x0}" cy="125" r="6" fill="#1F2D3D"/><text x="${x0}" y="152" text-anchor="middle" font-size="14" font-family="Times New Roman" font-style="italic" font-weight="700">A</text>`;
+        html += `<circle cx="${xB}" cy="125" r="6" fill="#3B82A0"/><text x="${xB}" y="152" text-anchor="middle" font-size="14" font-family="Times New Roman" font-style="italic" font-weight="700">B</text>`;
+        html += `<circle cx="${xEnd}" cy="125" r="6.5" fill="${isAdd ? '#3D9970' : '#EB8078'}"/><text x="${xEnd}" y="152" text-anchor="middle" font-size="14" font-family="Times New Roman" font-style="italic" font-weight="700">${isAdd ? 'C' : 'D'}</text>`;
+      }
+      segSvg.innerHTML = html;
+    }
+    document.querySelectorAll('.seg-mode').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('.seg-mode').forEach(x => x.classList.remove('active')); b.classList.add('active'); segMode = b.dataset.mode; renderSegLab(); }));
+    segA.addEventListener('input', renderSegLab); segB.addEventListener('input', renderSegLab); renderSegLab();
+
+    /* ================= 3. 6.2 HYPERBOLOID, DMS & MYSTERY LOCKED BISECTOR ================= */
+    const hyperSvg = document.getElementById('hyper-svg'), aTheta = document.getElementById('a-theta'), aLines = document.getElementById('a-lines');
+    function renderHyperboloid() {
+      const deg = parseInt(aTheta.value, 10), n = parseInt(aLines.value, 10), rad = deg * Math.PI / 180;
+      document.getElementById('a-theta-val').textContent = `${deg}°`; document.getElementById('a-lines-val').textContent = `${n} 根`;
+      document.getElementById('a-deg').textContent = `${deg}°`; document.getElementById('a-type').textContent = deg === 0 ? '零角' : (deg < 90 ? '锐角' : (deg === 90 ? '直角' : '钝角'));
+      document.getElementById('a-comp').textContent = `${deg < 90 ? `余角 ${90 - deg}°` : '无余角'} · 补角 ${180 - deg}°`;
+      const diff = Math.abs(deg - 100), match = Math.max(0, Math.round(100 - diff * 1.1));
+      document.getElementById('a-match').textContent = `${match}%`;
+      const badge = document.getElementById('a-mission-badge'), fb = document.getElementById('a-mission-fb');
+      if (diff <= 5) { badge.className = 'pill-tag green'; badge.textContent = '✓ 神秘剪影复刻成功！'; fb.className = 'feedback-bar ok'; fb.textContent = '★ 复刻成功！广州塔同款双曲面在 θ ≈ 100°（补角 80°）时最优雅！'; }
+      else { badge.className = 'pill-tag yellow'; badge.textContent = `吻合度 ${match}%`; fb.className = 'feedback-bar'; fb.textContent = deg < 100 ? '腰身还不够细，继续增大扭转角 θ！' : '扭太紧啦，稍微回调一点！'; }
+      // LEFT: 3D Side View (cx1=195) | RIGHT: Top-Down View showing ∠AOA' = θ (cx2=495)
+      const cx1 = 195, rx = 104, ry = 20, yTop = 58, yBot = 202, waist = rx * Math.cos(50 * Math.PI / 180);
+      let html = '';
+      // Divider & panel labels
+      html += `<line x1="362" y1="16" x2="362" y2="236" stroke="#DFDCD4" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+      html += `<text x="${cx1}" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#1F2D3D">立体主视图（红杆 AA′ 同步追踪）</text>`;
+      html += `<text x="500" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#1F2D3D">顶部俯视图（看清扭转角 θ = ∠AOA′）</text>`;
+
+      // Left 3D Side View
+      html += `<ellipse cx="${cx1}" cy="${yBot}" rx="${rx}" ry="${ry}" fill="#EFECE5" stroke="#94A3B8" stroke-width="1.5"/>`;
+      // Exact analytical hyperboloid envelope for TARGET_DEG = 100°: x_env(t) = rx * sqrt((1-t)^2 + t^2 + 2t(1-t)cos(theta))
+      const tRad = 100 * Math.PI / 180, cosT = Math.cos(tRad);
+      const envL = [], envR = [];
+      for (let k = 0; k <= 36; k++) {
+        const t = k / 36;
+        const y = yTop + (yBot - yTop) * t;
+        const halfW = rx * Math.sqrt((1 - t) * (1 - t) + t * t + 2 * t * (1 - t) * cosT);
+        envL.push(`${k === 0 ? 'M' : 'L'} ${(cx1 - halfW).toFixed(1)} ${y.toFixed(1)}`);
+        envR.push(`${k === 0 ? 'M' : 'L'} ${(cx1 + halfW).toFixed(1)} ${y.toFixed(1)}`);
+      }
+      html += `<path d="${envL.join(' ')}" fill="none" stroke="#EB8078" stroke-width="2.8" stroke-dasharray="6 4" opacity="0.9"/>`;
+      html += `<path d="${envR.join(' ')}" fill="none" stroke="#EB8078" stroke-width="2.8" stroke-dasharray="6 4" opacity="0.9"/>`;
+      for (let i = 1; i < n; i++) {
+        const a0 = (i / n) * Math.PI * 2, a1 = a0 + rad, front = Math.sin((a0 + a1) / 2) > 0;
+        html += `<line x1="${(cx1 + Math.cos(a0) * rx).toFixed(1)}" y1="${(yBot + Math.sin(a0) * ry).toFixed(1)}" x2="${(cx1 + Math.cos(a1) * rx).toFixed(1)}" y2="${(yTop + Math.sin(a1) * ry).toFixed(1)}" stroke="${diff <= 5 ? '#3D9970' : (front ? '#3B82A0' : '#94A3B8')}" stroke-width="${front ? 1.8 : 1.1}" opacity="${front ? 0.72 : 0.35}"/>`;
+      }
+      // Focal tracking rod i=0 (A at angle 0 -> A' at angle rad)
+      const ax0 = cx1 + rx, ay0 = yBot;
+      const ax1 = cx1 + Math.cos(rad) * rx, ay1 = yTop + Math.sin(rad) * ry;
+      html += `<ellipse cx="${cx1}" cy="${yTop}" rx="${rx}" ry="${ry}" fill="none" stroke="#1F2D3D" stroke-width="1.8"/>`;
+      html += `<line x1="${ax0.toFixed(1)}" y1="${ay0.toFixed(1)}" x2="${ax1.toFixed(1)}" y2="${ay1.toFixed(1)}" stroke="#D9483B" stroke-width="4" stroke-linecap="round"/>`;
+      html += `<circle cx="${ax0.toFixed(1)}" cy="${ay0.toFixed(1)}" r="5.5" fill="#1F2D3D" stroke="#FFFFFF" stroke-width="1.8"/>`;
+      html += `<text x="${(ax0 + 10).toFixed(1)}" y="${(ay0 + 5).toFixed(1)}" font-size="13" font-family="Times New Roman" font-style="italic" font-weight="700" fill="#1F2D3D">A</text>`;
+      html += `<circle cx="${ax1.toFixed(1)}" cy="${ay1.toFixed(1)}" r="5.5" fill="#D9483B" stroke="#FFFFFF" stroke-width="1.8"/>`;
+      html += `<text x="${(ax1 + 9).toFixed(1)}" y="${(ay1 - 8).toFixed(1)}" font-size="13" font-family="Times New Roman" font-style="italic" font-weight="700" fill="#B43C34">A′</text>`;
+      html += `<text x="${cx1}" y="240" text-anchor="middle" font-size="11.5" fill="#64748B">橙色虚线 = 神秘高塔剪影</text>`;
+
+      // Right Top-Down View (cx2=500, cy2=132, R=76)
+      const cx2 = 500, cy2 = 134, R = 74;
+      html += `<circle cx="${cx2}" cy="${cy2}" r="${R}" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.8"/>`;
+      // Angle sector wedge for θ (counterclockwise from +x axis)
+      if (deg > 0) {
+        const wR = 44;
+        const wx1 = cx2 + wR, wy1 = cy2;
+        const wx2 = cx2 + Math.cos(-rad) * wR, wy2 = cy2 + Math.sin(-rad) * wR;
+        const largeArc = deg > 180 ? 1 : 0;
+        html += `<path d="M ${cx2} ${cy2} L ${wx1} ${wy1} A ${wR} ${wR} 0 ${largeArc} 0 ${wx2.toFixed(1)} ${wy2.toFixed(1)} Z" fill="#F5D66F" fill-opacity="0.55" stroke="#B78A1E" stroke-width="1.4"/>`;
+      }
+      // Ray OA (bottom fixed hole at 0°)
+      const tx0 = cx2 + R, ty0 = cy2;
+      html += `<line x1="${cx2}" y1="${cy2}" x2="${tx0}" y2="${ty0}" stroke="#1F2D3D" stroke-width="2.4" stroke-dasharray="4 3"/>`;
+      // Ray OA' (top rotated hole at -rad in screen coords = counterclockwise)
+      const tx1 = cx2 + Math.cos(-rad) * R, ty1 = cy2 + Math.sin(-rad) * R;
+      html += `<line x1="${cx2}" y1="${cy2}" x2="${tx1.toFixed(1)}" y2="${ty1.toFixed(1)}" stroke="#D9483B" stroke-width="2.4"/>`;
+      // Projection of the focal straight rod AA' in top-down view (chord!)
+      if (deg > 0) {
+        html += `<line x1="${tx0}" y1="${ty0}" x2="${tx1.toFixed(1)}" y2="${ty1.toFixed(1)}" stroke="#D9483B" stroke-width="3.2" stroke-linecap="round"/>`;
+      }
+      // Center O, Point A, Point A'
+      html += `<circle cx="${cx2}" cy="${cy2}" r="4.5" fill="#1F2D3D"/><text x="${cx2 - 14}" y="${cy2 + 16}" font-size="13" font-family="Times New Roman" font-style="italic" font-weight="700">O</text>`;
+      html += `<circle cx="${tx0}" cy="${ty0}" r="6" fill="#1F2D3D" stroke="#FFFFFF" stroke-width="1.8"/><text x="${tx0 + 10}" y="${ty0 + 5}" font-size="13.5" font-family="Times New Roman" font-style="italic" font-weight="700">A</text>`;
+      html += `<circle cx="${tx1.toFixed(1)}" cy="${ty1.toFixed(1)}" r="6" fill="#D9483B" stroke="#FFFFFF" stroke-width="1.8"/>`;
+      const lblX = cx2 + Math.cos(-rad) * (R + 18), lblY = cy2 + Math.sin(-rad) * (R + 16);
+      html += `<text x="${lblX.toFixed(1)}" y="${lblY.toFixed(1)}" text-anchor="middle" font-size="13.5" font-family="Times New Roman" font-style="italic" font-weight="700" fill="#B43C34">A′</text>`;
+      // θ angle label inside wedge
+      const midA = -rad / 2;
+      const tLblX = cx2 + Math.cos(midA) * 26, tLblY = cy2 + Math.sin(midA) * 26;
+      html += `<text x="${tLblX.toFixed(1)}" y="${(tLblY + 4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="#8A6500">θ=${deg}°</text>`;
+      html += `<text x="${cx2}" y="240" text-anchor="middle" font-size="11.5" fill="#B43C34" font-weight="700">红线即红杆 AA′ 的俯视投影（θ 越大越靠近圆心）</text>`;
+
+      hyperSvg.innerHTML = html;
+    }
+    aTheta.addEventListener('input', renderHyperboloid); aLines.addEventListener('input', renderHyperboloid);
+    document.getElementById('a-reset').addEventListener('click', () => { aTheta.value = 15; aLines.value = 24; renderHyperboloid(); });
+    renderHyperboloid();
+
+    document.querySelectorAll('.dms-btn').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('.dms-btn').forEach(x => x.classList.remove('correct', 'wrong'));
+      const ok = b.dataset.ok === '1'; b.classList.add(ok ? 'correct' : 'wrong');
+      const fb = document.getElementById('dms-fb'); fb.style.display = 'block'; fb.className = `feedback-bar ${ok ? 'ok' : 'err'}`;
+      fb.textContent = ok ? '✓ 精准避坑！15′ = 15÷60 = 0.25°，故 38°15′ = 38.25° > 38.15°！' : '× 注意六十进制！15′ 不是 0.15°！';
+    }));
+
+    const bisSvg = document.getElementById('bis-svg'), bisAng = document.getElementById('bis-ang');
+    let bisMeasured = false;
+    function renderBisector() {
+      const boc = parseInt(bisAng.value, 10), aoc = 180 - boc;
+      document.getElementById('bis-ang-v').textContent = `∠BOC=${boc}°`;
+      const cx = 320, cy = 180, R = 140, pt = (d) => ({ x: cx + Math.cos(d * Math.PI / 180) * R, y: cy - Math.sin(d * Math.PI / 180) * R });
+      const pC = pt(boc), pE = pt(boc / 2), pD = pt(boc + aoc / 2);
+      let html = `<line x1="80" y1="${cy}" x2="560" y2="${cy}" stroke="#1F2D3D" stroke-width="3"/>`;
+      html += `<line x1="${cx}" y1="${cy}" x2="${pC.x.toFixed(1)}" y2="${pC.y.toFixed(1)}" stroke="#EB8078" stroke-width="3.2"/>`;
+      html += `<line x1="${cx}" y1="${cy}" x2="${pE.x.toFixed(1)}" y2="${pE.y.toFixed(1)}" stroke="#3B82A0" stroke-width="2.6" stroke-dasharray="5 3"/>`;
+      html += `<line x1="${cx}" y1="${cy}" x2="${pD.x.toFixed(1)}" y2="${pD.y.toFixed(1)}" stroke="#3D9970" stroke-width="2.6" stroke-dasharray="5 3"/>`;
+      html += `<circle cx="${cx}" cy="${cy}" r="6" fill="#1F2D3D"/><text x="${cx}" y="${cy + 22}" text-anchor="middle" font-size="14" font-family="Times New Roman" font-style="italic" font-weight="700">O</text>`;
+      html += `<text x="${(pC.x + 8).toFixed(1)}" y="${(pC.y - 6).toFixed(1)}" font-size="14" fill="#B43C34" font-weight="700">C</text>`;
+      html += `<text x="${(pE.x + 8).toFixed(1)}" y="${(pE.y - 4).toFixed(1)}" font-size="13" fill="#3B82A0" font-weight="700">E</text>`;
+      html += `<text x="${(pD.x - 16).toFixed(1)}" y="${(pD.y - 4).toFixed(1)}" font-size="13" fill="#246A4B" font-weight="700">D</text>`;
+      html += `<text x="24" y="28" font-size="14" fill="${bisMeasured ? '#1E5D3F' : '#8A6500'}" font-weight="700">${bisMeasured ? `★ 激光实测：∠DOE = ${aoc / 2}° + ${boc / 2}° = 90°（永远锁死直角！）` : '神秘夹角 ∠DOE = ???°（甩动滑块猜猜它变不变！）'}</text>`;
+      bisSvg.innerHTML = html;
+      if (bisMeasured) {
+        document.getElementById('bis-badge').className = 'pill-tag green'; document.getElementById('bis-badge').textContent = '✓ 恒等于 90°！';
+        document.getElementById('bis-fb').className = 'feedback-bar ok';
+        document.getElementById('bis-fb').textContent = `★ 无论怎么甩动 OC，∠DOE 永远等于 (∠AOC + ∠BOC) ÷ 2 = 180° ÷ 2 = 90°！`;
+      }
+    }
+    bisAng.addEventListener('input', renderBisector);
+    document.getElementById('bis-measure').addEventListener('click', () => { bisMeasured = true; renderBisector(); });
+    renderBisector();
+
+    /* ================= 4. 6.3 MASKED VERTICAL ANGLES, TRUE 1:1 GRID PERP & BLIND PERP ================= */
+    const vertSvg = document.getElementById('vert-svg'), vertAng = document.getElementById('vert-ang');
+    let vertRevealed = false;
+    function renderVert() {
+      const deg = parseInt(vertAng.value, 10), rad = deg * Math.PI / 180;
+      document.getElementById('vert-ang-v').textContent = `∠1=${deg}°`;
+      const cx = 320, cy = 110, R = 160, dx = Math.cos(rad) * R, dy = Math.sin(rad) * R;
+      vertSvg.innerHTML = `
+        <line x1="120" y1="${cy}" x2="520" y2="${cy}" stroke="#1F2D3D" stroke-width="3.2"/>
+        <line x1="${(cx - dx).toFixed(1)}" y1="${(cy + dy).toFixed(1)}" x2="${(cx + dx).toFixed(1)}" y2="${(cy - dy).toFixed(1)}" stroke="#3B82A0" stroke-width="3.2"/>
+        <circle cx="${cx}" cy="${cy}" r="6" fill="#EB8078"/>
+        <text x="${cx + 46}" y="${cy - 16}" font-size="14" fill="#B43C34" font-weight="700">∠1 = ${deg}°</text>
+        <text x="${cx - 110}" y="${cy + 28}" font-size="14" fill="${vertRevealed ? '#1E5D3F' : '#8A6500'}" font-weight="700">${vertRevealed ? `∠3 = ${deg}°` : '∠3 = ???°'}</text>
+        <text x="${cx - 98}" y="${cy - 22}" font-size="13.5" fill="#3B82A0" font-weight="700">邻补角 ∠2 = ${180 - deg}°</text>
+      `;
+      if (vertRevealed) {
+        document.getElementById('vert-badge').className = 'pill-tag green'; document.getElementById('vert-badge').textContent = `✓ ∠3 = ${deg}°`;
+        document.getElementById('vert-fb').className = 'feedback-bar ok';
+        document.getElementById('vert-fb').textContent = `逻辑证明：∠1 + ∠2 = 180°，∠3 + ∠2 = 180° → 由“同角的补角相等”得 ∠3 = ∠1 = ${deg}°！`;
+      }
+    }
+    vertAng.addEventListener('input', renderVert);
+    document.getElementById('vert-reveal').addEventListener('click', () => { vertRevealed = true; renderVert(); });
+    renderVert();
+
+    /* TRUE 1:1 40px x 40px SQUARE GRID FOR 6.3.2 */
+    const gpCanvas = document.getElementById('gridp-canvas'), gpCtx = gpCanvas.getContext('2d');
+    const GP_STEP = 40, GP_P = { c: 3, r: 1 }, GP_Q = { c: 5, r: 5 };
+    let gpR = null;
+    function drawGridPerp() {
+      const w = gpCanvas.width, h = gpCanvas.height;
+      gpCtx.clearRect(0, 0, w, h); gpCtx.fillStyle = '#FAF8F3'; gpCtx.fillRect(0, 0, w, h);
+      gpCtx.strokeStyle = '#DCE3EA'; gpCtx.lineWidth = 1;
+      for (let x = 0; x <= w; x += GP_STEP) { gpCtx.beginPath(); gpCtx.moveTo(x, 0); gpCtx.lineTo(x, h); gpCtx.stroke(); }
+      for (let y = 0; y <= h; y += GP_STEP) { gpCtx.beginPath(); gpCtx.moveTo(0, y); gpCtx.lineTo(w, y); gpCtx.stroke(); }
+      // 1cm unit square legend
+      gpCtx.fillStyle = 'rgba(245,214,111,0.45)'; gpCtx.fillRect(480, 40, 40, 40);
+      gpCtx.strokeStyle = '#B78A1E'; gpCtx.strokeRect(480, 40, 40, 40);
+      gpCtx.fillStyle = '#8A6500'; gpCtx.font = 'bold 11.5px sans-serif'; gpCtx.fillText('1cm×1cm', 474, 34);
+
+      const pt = (g) => ({ x: g.c * GP_STEP, y: g.r * GP_STEP });
+      const pP = pt(GP_P), pQ = pt(GP_Q);
+      gpCtx.strokeStyle = '#1F2D3D'; gpCtx.lineWidth = 3.5; gpCtx.beginPath(); gpCtx.moveTo(pP.x, pP.y); gpCtx.lineTo(pQ.x, pQ.y); gpCtx.stroke();
+      if (gpR) {
+        const pR = pt(gpR), dot = (GP_P.c - GP_Q.c) * (gpR.c - GP_Q.c) + (GP_P.r - GP_Q.r) * (gpR.r - GP_Q.r);
+        const is90 = dot === 0 && (gpR.c !== GP_Q.c || gpR.r !== GP_Q.r);
+        gpCtx.strokeStyle = is90 ? '#3D9970' : '#EB8078'; gpCtx.lineWidth = 3.5;
+        gpCtx.beginPath(); gpCtx.moveTo(pQ.x, pQ.y); gpCtx.lineTo(pR.x, pR.y); gpCtx.stroke();
+        gpCtx.fillStyle = is90 ? '#3D9970' : '#EB8078'; gpCtx.beginPath(); gpCtx.arc(pR.x, pR.y, 7, 0, Math.PI * 2); gpCtx.fill();
+        gpCtx.fillStyle = '#1F2D3D'; gpCtx.font = 'italic bold 14px "Times New Roman"'; gpCtx.fillText('R', pR.x + 10, pR.y - 6);
+        const v1 = Math.hypot(GP_P.c - GP_Q.c, GP_P.r - GP_Q.r), v2 = Math.hypot(gpR.c - GP_Q.c, gpR.r - GP_Q.r) || 1;
+        const ang = (Math.acos(Math.max(-1, Math.min(1, dot / (v1 * v2)))) * 180 / Math.PI).toFixed(1);
+        document.getElementById('gridp-badge').className = is90 ? 'pill-tag green' : 'pill-tag coral';
+        document.getElementById('gridp-badge').textContent = is90 ? '✓ 恰好 90° 垂直！' : `当前夹角 ${ang}°`;
+        document.getElementById('gridp-fb').className = is90 ? 'feedback-bar ok' : 'feedback-bar err';
+        document.getElementById('gridp-fb').textContent = is90
+          ? `★ 秘密口诀破解！PQ 走“右2下4”，QR 走“右${gpR.c - GP_Q.c}上${GP_Q.r - gpR.r}”——横纵互换就是精准 90°！`
+          : `当前 ∠PQR = ${ang}°！提示：PQ 是“右2下4”，试试从 Q 出发往“右4上2”或“右2上1”点一下！`;
+      }
+      [pP, pQ].forEach((p, i) => { gpCtx.fillStyle = '#3B82A0'; gpCtx.beginPath(); gpCtx.arc(p.x, p.y, 7, 0, Math.PI * 2); gpCtx.fill(); gpCtx.fillStyle = '#1F2D3D'; gpCtx.font = 'italic bold 14px "Times New Roman"'; gpCtx.fillText(i === 0 ? 'P' : 'Q', p.x - 18, p.y + 5); });
+    }
+    gpCanvas.addEventListener('click', (e) => {
+      const r = gpCanvas.getBoundingClientRect(), x = (e.clientX - r.left) * (gpCanvas.width / r.width), y = (e.clientY - r.top) * (gpCanvas.height / r.height);
+      const c = Math.max(1, Math.min(13, Math.round(x / GP_STEP))), row = Math.max(1, Math.min(6, Math.round(y / GP_STEP)));
+      if (c === GP_Q.c && row === GP_Q.r) return;
+      gpR = { c, r: row }; drawGridPerp();
+    });
+    drawGridPerp();
+
+    const perpSlider = document.getElementById('perp-slider');
+    function renderPerpBlind() {
+      const px = parseFloat(perpSlider.value);
+      document.getElementById('perp-rod').setAttribute('x2', px); document.getElementById('perp-p').setAttribute('cx', px); document.getElementById('perp-plbl').setAttribute('x', px);
+      const dist = Math.hypot(px - 320, 172 - 40) / 10;
+      document.getElementById('perp-val').textContent = `${dist.toFixed(1)}cm`;
+      document.getElementById('perp-readout').textContent = `当前柱长 OP = ${dist.toFixed(1)} cm（寻找最小值！）`;
+      document.getElementById('perp-sq').style.display = 'none'; document.getElementById('perp-rod').setAttribute('stroke', '#3B82A0');
+    }
+    perpSlider.addEventListener('input', renderPerpBlind);
+    document.getElementById('perp-lock').addEventListener('click', () => {
+      const px = parseFloat(perpSlider.value), fb = document.getElementById('perp-fb'), badge = document.getElementById('perp-badge');
+      if (Math.abs(px - 320) <= 8) {
+        perpSlider.value = 320; renderPerpBlind(); document.getElementById('perp-sq').style.display = ''; document.getElementById('perp-rod').setAttribute('stroke', '#3D9970');
+        badge.className = 'pill-tag green'; badge.textContent = '✓ 发现：恰好 90° 垂线段！'; fb.className = 'feedback-bar ok';
+        fb.textContent = '★ 盲测成功！垂线段最短，13.2 cm 就是点 O 到直线 l 的距离！';
+      } else { badge.className = 'pill-tag coral'; badge.textContent = '还不是最短'; fb.className = 'feedback-bar err'; fb.textContent = `还能再短！试试把点 P 往${px > 320 ? '左' : '右'}移！`; }
+    });
+    renderPerpBlind();
+
+    /* ================= 5. 6.4 PARALLEL & MYSTERY AUX LINE ================= */
+    const parDrift = document.getElementById('par-drift');
+    function renderParDrift() {
+      const deg = parseInt(parDrift.value, 10), rad = deg * Math.PI / 180;
+      document.getElementById('par-drift-val').textContent = `${deg > 0 ? '+' : ''}${deg}°`;
+      const px = 140, py = 68, lineB = document.getElementById('par-b'), crash = document.getElementById('par-crash'), ct = document.getElementById('par-crash-txt');
+      lineB.setAttribute('y1', (py + Math.tan(rad) * (24 - px)).toFixed(1)); lineB.setAttribute('y2', (py + Math.tan(rad) * (616 - px)).toFixed(1));
+      if (deg === 0) {
+        lineB.setAttribute('stroke', '#3D9970'); crash.style.display = 'none'; ct.style.display = 'none';
+        document.getElementById('par-tag').className = 'pill-tag green'; document.getElementById('par-tag').textContent = '✓ 严格平行';
+        document.getElementById('par-fb').className = 'feedback-bar ok'; document.getElementById('par-fb').textContent = '✓ 偏角 0° 时永不相交！过点 P 有且只有这一条平行线！';
+      } else {
+        lineB.setAttribute('stroke', '#EB8078'); const ix = px + (158 - py) / Math.tan(rad);
+        crash.style.display = (ix >= 24 && ix <= 616) ? '' : 'none'; ct.style.display = '';
+        if (ix >= 24 && ix <= 616) { crash.setAttribute('cx', ix.toFixed(1)); ct.setAttribute('x', Math.min(520, Math.max(30, ix - 36)).toFixed(1)); ct.textContent = '延长相交撞车！'; }
+        else { ct.setAttribute('x', '380'); ct.textContent = '继续延长终将相交！'; }
+        document.getElementById('par-tag').className = 'pill-tag coral'; document.getElementById('par-tag').textContent = '发生撞车！';
+        document.getElementById('par-fb').className = 'feedback-bar err'; document.getElementById('par-fb').textContent = `× 偏了 ${deg}°，两条线延长后必相交！`;
+      }
+    }
+    parDrift.addEventListener('input', renderParDrift); document.getElementById('par-fix').addEventListener('click', () => { parDrift.value = 0; renderParDrift(); }); renderParDrift();
+
+    const p2Svg = document.getElementById('p2-svg'), p2Ang = document.getElementById('p2-ang');
+    let p2Hl = 'corr';
+    function renderP2() {
+      const deg = parseInt(p2Ang.value, 10), ok = deg === 65;
+      document.getElementById('p2-ang-v').textContent = `${deg}°`;
+      const x1 = 220, x2 = 420, yC = 148, len = 125, r1 = deg * Math.PI / 180, r2 = 65 * Math.PI / 180, col = ok ? '#3D9970' : '#3B82A0';
+      let html = `<line x1="60" y1="${yC}" x2="580" y2="${yC}" stroke="#1F2D3D" stroke-width="3.2"/><text x="566" y="${yC + 20}" font-size="14" font-family="Times New Roman" font-style="italic" font-weight="700">c</text>`;
+      html += `<line x1="${(x2 - Math.cos(r2) * 70).toFixed(1)}" y1="${(yC + Math.sin(r2) * 70).toFixed(1)}" x2="${(x2 + Math.cos(r2) * len).toFixed(1)}" y2="${(yC - Math.sin(r2) * len).toFixed(1)}" stroke="#1F2D3D" stroke-width="4.5" stroke-linecap="round"/>`;
+      html += `<line x1="${(x1 - Math.cos(r1) * 70).toFixed(1)}" y1="${(yC + Math.sin(r1) * 70).toFixed(1)}" x2="${(x1 + Math.cos(r1) * len).toFixed(1)}" y2="${(yC - Math.sin(r1) * len).toFixed(1)}" stroke="${col}" stroke-width="4.5" stroke-linecap="round"/>`;
+      if (p2Hl === 'corr') html += `<text x="${x1 + 26}" y="${yC - 14}" font-size="14" fill="#B43C34" font-weight="700">∠1=${deg}°</text><text x="${x2 + 26}" y="${yC - 14}" font-size="14" fill="#B43C34" font-weight="700">∠2=65°(同位角)</text>`;
+      else if (p2Hl === 'alt') html += `<text x="${x1 + 26}" y="${yC - 14}" font-size="14" fill="#3B82A0" font-weight="700">∠1=${deg}°</text><text x="${x2 - 86}" y="${yC + 26}" font-size="14" fill="#3B82A0" font-weight="700">内错角=65°</text>`;
+      else html += `<text x="${x1 + 26}" y="${yC - 14}" font-size="14" fill="#8A6500" font-weight="700">∠1=${deg}°</text><text x="${x2 - 102}" y="${yC - 14}" font-size="14" fill="#8A6500" font-weight="700">同旁内角=115°</text>`;
+      p2Svg.innerHTML = html;
+      document.getElementById('p2-badge').className = ok ? 'pill-tag green' : 'pill-tag coral'; document.getElementById('p2-badge').textContent = ok ? '✓ a ∥ b 平行成立！' : '尚未平行';
+      document.getElementById('p2-fb').className = ok ? 'feedback-bar ok' : 'feedback-bar';
+      document.getElementById('p2-fb').textContent = ok ? '★ 同位角相等(65°)、内错角相等(65°)、同旁内角互补(180°) → a ∥ b！' : `当前 ∠1 = ${deg}° ≠ 65°，继续转动木条 a！`;
+    }
+    p2Ang.addEventListener('input', renderP2);
+    document.querySelectorAll('.p2-hl').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('.p2-hl').forEach(x => x.classList.remove('active')); b.classList.add('active'); p2Hl = b.dataset.hl; renderP2(); }));
+    renderP2();
+
+    const p4Svg = document.getElementById('p4-svg'), p4X = document.getElementById('p4-x');
+    let p4AuxOn = false;
+    function renderP4() {
+      const ex = parseInt(p4X.value, 10), ey = 112, bx = 260, by = 46, dx = 280, dy = 178;
+      const angB = Math.round(Math.atan2(ey - by, ex - bx) * 180 / Math.PI), angD = Math.round(Math.atan2(dy - ey, ex - dx) * 180 / Math.PI);
+      const bigB = 180 - angB, bigD = 180 - angD, bigE = angB + angD;
+      let html = `<line x1="80" y1="${by}" x2="540" y2="${by}" stroke="#1F2D3D" stroke-width="3"/><text x="90" y="${by - 10}" font-size="13.5" font-weight="700">A</text><text x="${bx}" y="${by - 10}" font-size="13.5" font-weight="700">B</text>`;
+      html += `<line x1="80" y1="${dy}" x2="540" y2="${dy}" stroke="#1F2D3D" stroke-width="3"/><text x="90" y="${dy + 20}" font-size="13.5" font-weight="700">C</text><text x="${dx}" y="${dy + 20}" font-size="13.5" font-weight="700">D</text>`;
+      html += `<polyline points="${bx},${by} ${ex},${ey} ${dx},${dy}" fill="none" stroke="#3B82A0" stroke-width="4" stroke-linejoin="round"/>`;
+      if (p4AuxOn) {
+        html += `<line x1="120" y1="${ey}" x2="${ex + 50}" y2="${ey}" stroke="#3D9970" stroke-width="2.6" stroke-dasharray="6 4"/>`;
+        html += `<text x="128" y="${ey - 8}" font-size="13" fill="#246A4B" font-weight="700">辅助线 EG ∥ AB ∥ CD</text>`;
+        html += `<text x="${ex - 72}" y="${ey - 10}" font-size="12.5" fill="#246A4B" font-weight="700">∠1=${angB}°</text><text x="${ex - 72}" y="${ey + 20}" font-size="12.5" fill="#246A4B" font-weight="700">∠2=${angD}°</text>`;
+      }
+      html += `<circle cx="${ex}" cy="${ey}" r="6.5" fill="#EB8078"/><text x="${ex + 12}" y="${ey + 5}" font-size="14" fill="#B43C34" font-weight="700">E (∠BED=${bigE}°)</text>`;
+      html += `<text x="${bx - 52}" y="${by + 22}" font-size="13" font-weight="700">∠B=${bigB}°</text><text x="${dx - 52}" y="${dy - 10}" font-size="13" font-weight="700">∠D=${bigD}°</text>`;
+      p4Svg.innerHTML = html;
+      if (p4AuxOn) {
+        document.getElementById('p4-sum-badge').className = 'pill-tag green'; document.getElementById('p4-sum-badge').textContent = `✓ 恒等于 360°！`;
+        document.getElementById('p4-fb').className = 'feedback-bar ok';
+        document.getElementById('p4-fb').textContent = `★ 破案！两对同旁内角之和 = 180° + 180° = 360°（${bigB}° + ${bigE}° + ${bigD}° = 360°）！`;
+      }
+    }
+    p4X.addEventListener('input', renderP4);
+    document.getElementById('p4-aux').addEventListener('click', () => { p4AuxOn = !p4AuxOn; document.getElementById('p4-aux').textContent = p4AuxOn ? '隐藏辅助线' : '添加辅助线 EG ∥ AB 破译总和'; renderP4(); });
+    renderP4();
+
+    /* ================= 6. 6.5 POLYGONS & PREDICT-BEFORE-CUT PIZZA ================= */
+    const polySvg = document.getElementById('poly-svg'), polyN = document.getElementById('poly-n');
+    let polyMode = 'one';
+    function renderPoly() {
+      const n = parseInt(polyN.value, 10), cx = 210, cy = 115, R = 90;
+      document.getElementById('poly-n-v').textContent = `${n} 边形`; document.getElementById('poly-badge').textContent = `正 ${n} 边形`;
+      const pts = []; for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (i / n) * Math.PI * 2; pts.push({ x: cx + Math.cos(a) * R, y: cy + Math.sin(a) * R }); }
+      let html = '';
+      if (polyMode === 'one') { for (let i = 2; i < n - 1; i++) html += `<line x1="${pts[0].x.toFixed(1)}" y1="${pts[0].y.toFixed(1)}" x2="${pts[i].x.toFixed(1)}" y2="${pts[i].y.toFixed(1)}" stroke="#EB8078" stroke-width="2.2" stroke-dasharray="5 3"/>`; }
+      else { for (let i = 0; i < n; i++) for (let j = i + 2; j < n; j++) { if (i === 0 && j === n - 1) continue; html += `<line x1="${pts[i].x.toFixed(1)}" y1="${pts[i].y.toFixed(1)}" x2="${pts[j].x.toFixed(1)}" y2="${pts[j].y.toFixed(1)}" stroke="#69AFC8" stroke-width="1.5" opacity="0.82"/>`; } }
+      html += `<polygon points="${pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}" fill="${polyMode === 'one' ? 'rgba(245,214,111,0.22)' : 'none'}" stroke="#1F2D3D" stroke-width="2.6"/>`;
+      polySvg.innerHTML = html;
+      document.getElementById('poly-fb').textContent = `正 ${n} 边形：剪成 ${n - 2} 个三角形；连满所有弦线对角线共 ${(n * (n - 3)) / 2} 条！`;
+    }
+    polyN.addEventListener('input', renderPoly);
+    document.querySelectorAll('.poly-m').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('.poly-m').forEach(x => x.classList.remove('active')); b.classList.add('active'); polyMode = b.dataset.m; renderPoly(); }));
+    renderPoly();
+
+    const cutSvg = document.getElementById('cut-svg'), cutChoices = document.getElementById('cut-choices');
+    let cutCount = 0;
+    const presetCuts = [[115, 76, 305, 160], [130, 172, 292, 58], [105, 115, 315, 115], [168, 34, 232, 196], [250, 34, 195, 198], [118, 150, 302, 82]];
+    function renderCut() {
+      const regions = 1 + (cutCount * (cutCount + 1)) / 2;
+      const seq = []; for (let k = 0; k <= cutCount; k++) seq.push(1 + (k * (k + 1)) / 2);
+      document.getElementById('cut-badge').textContent = `${cutCount} 刀 → 最多 ${regions} 块`;
+      document.getElementById('cut-seq').textContent = `已解锁序列：${seq.join(' → ')}`;
+      let html = `<circle cx="210" cy="115" r="90" fill="#FDF6DB" stroke="#8A6500" stroke-width="2.5"/>`;
+      for (let i = 0; i < cutCount; i++) {
+        const [x1, y1, x2, y2] = presetCuts[i];
+        html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${i === cutCount - 1 ? '#EB8078' : '#3B82A0'}" stroke-width="${i === cutCount - 1 ? 3 : 2.2}"/>`;
+      }
+      cutSvg.innerHTML = html;
+
+      cutChoices.innerHTML = '';
+      if (cutCount >= 6) {
+        document.getElementById('cut-guess-box').textContent = '★ 6 刀挑战全部通关！递推规律：第 n 刀新增 n 块！';
+        return;
+      }
+      const nextK = cutCount + 1, ans = 1 + (nextK * (nextK + 1)) / 2;
+      document.getElementById('cut-guess-box').innerHTML = `猜猜第 <strong>${nextK}</strong> 刀切下去，最多一共分成几块？`;
+      const opts = Array.from(new Set([ans - 1, ans, ans + 1, ans + 2])).sort((a, b) => a - b);
+      opts.forEach(val => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'choice-btn'; b.textContent = `${val} 块`;
+        b.addEventListener('click', () => {
+          const fb = document.getElementById('cut-fb');
+          if (val === ans) {
+            cutCount++; fb.className = 'feedback-bar ok';
+            fb.textContent = `✓ 猜对了！第 ${nextK} 刀正好穿过 ${nextK} 块旧区域，新增 ${nextK} 块，共 ${ans} 块！`;
+            renderCut();
+          } else {
+            b.classList.add('wrong'); fb.className = 'feedback-bar err';
+            fb.textContent = `× 不是 ${val} 块哦！提示：刚才有 ${regions} 块，第 ${nextK} 刀最多能再多切出 ${nextK} 块！`;
+          }
+        });
+        cutChoices.appendChild(b);
+      });
+    }
+    document.getElementById('cut-reset').addEventListener('click', () => { cutCount = 0; document.getElementById('cut-fb').className = 'feedback-bar hint'; document.getElementById('cut-fb').textContent = '先猜数字再落刀验证！'; renderCut(); });
+    renderCut();
+
+    /* ================= 7. MOIRE, TRUE 1:1 BOOKMARK CANVAS, QC & QUIZ ================= */
+    const moCanvas = document.getElementById('moire-canvas'), moCtx = moCanvas.getContext('2d'), moAngle = document.getElementById('mo-angle'), moPitch = document.getElementById('mo-pitch'), moAutoBtn = document.getElementById('mo-auto');
+    let moMode = 'parallel', moOx = 0, moOy = 0, moDrag = false, moDragStart = null, moAuto = false, moT = 0;
+    function drawMoire() {
+      const w = moCanvas.width, h = moCanvas.height, cx = w / 2, cy = h / 2, deg = parseInt(moAngle.value, 10), pitch = parseInt(moPitch.value, 10), rad = deg * Math.PI / 180;
+      document.getElementById('mo-angle-val').textContent = `${deg > 0 ? '+' : ''}${deg}°`; document.getElementById('mo-pitch-val').textContent = `${pitch} px`;
+      document.getElementById('mo-k2').textContent = `θ = ${deg}° · 偏移 (${Math.round(moOx)}, ${Math.round(moOy)})`;
+      moCtx.clearRect(0, 0, w, h); moCtx.fillStyle = '#FAF8F3'; moCtx.fillRect(0, 0, w, h);
+      if (moMode === 'parallel') {
+        document.getElementById('mo-k1').textContent = '双层平行直线光栅';
+        moCtx.strokeStyle = '#1F2D3D'; moCtx.lineWidth = Math.max(2, pitch * 0.44);
+        for (let x = -w; x <= w * 2; x += pitch) { moCtx.beginPath(); moCtx.moveTo(x, 0); moCtx.lineTo(x, h); moCtx.stroke(); }
+        moCtx.save(); moCtx.translate(cx + moOx, cy + moOy); moCtx.rotate(rad); moCtx.strokeStyle = 'rgba(59,130,160,0.86)';
+        const span = Math.hypot(w, h); for (let x = -span; x <= span; x += pitch) { moCtx.beginPath(); moCtx.moveTo(x, -span); moCtx.lineTo(x, span); moCtx.stroke(); }
+        moCtx.strokeStyle = '#EB8078'; moCtx.lineWidth = 2.5; moCtx.strokeRect(-220, -118, 440, 236); moCtx.restore();
+        document.getElementById('mo-k3').textContent = deg === 0 ? '严格平行 · 无斜纹' : `条纹放大 ${(1 / (2 * Math.sin(Math.abs(rad) / 2))).toFixed(1)} 倍`;
+      } else if (moMode === 'rays') {
+        document.getElementById('mo-k1').textContent = '双中心放射射线星芒';
+        const rc = Math.round(72 - (pitch - 8) * 3), offX = (moOx === 0 && moOy === 0) ? 54 : moOx;
+        const star = (ox, oy, rot, col) => { moCtx.save(); moCtx.translate(ox, oy); moCtx.rotate(rot); moCtx.strokeStyle = col; moCtx.lineWidth = 2.2; for (let i = 0; i < rc; i++) { const a = (i / rc) * Math.PI * 2; moCtx.beginPath(); moCtx.moveTo(0, 0); moCtx.lineTo(Math.cos(a) * 520, Math.sin(a) * 520); moCtx.stroke(); } moCtx.restore(); };
+        star(cx - 26, cy, 0, '#1F2D3D'); star(cx - 26 + offX, cy + moOy, rad, 'rgba(59,130,160,0.88)');
+        document.getElementById('mo-k3').textContent = '纯射线交点织出圆弧与双曲线！';
+      } else {
+        document.getElementById('mo-k1').textContent = '盲盒：平行密码解锁';
+        const half = pitch / 2; moCtx.fillStyle = '#1F2D3D'; for (let x = 0; x < w; x += pitch) moCtx.fillRect(x, 0, half, h);
+        moCtx.save(); moCtx.beginPath();
+        for (let i = 0; i < 10; i++) { const r = i % 2 === 0 ? 92 : 42, a = -Math.PI / 2 + (i * Math.PI) / 5; if (i === 0) moCtx.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); else moCtx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); }
+        moCtx.closePath(); moCtx.clip(); moCtx.fillStyle = '#FAF8F3'; moCtx.fillRect(0, 0, w, h); moCtx.fillStyle = '#1F2D3D'; for (let x = -pitch; x < w + pitch; x += pitch) moCtx.fillRect(x + half, 0, half, h); moCtx.restore();
+        moCtx.save(); moCtx.translate(cx + moOx, cy + moOy); moCtx.rotate(rad); moCtx.fillStyle = 'rgba(59,130,160,0.92)'; const span = Math.hypot(w, h); for (let x = -span; x <= span; x += pitch) moCtx.fillRect(x, -span, half * 1.05, span * 2); moCtx.restore();
+        document.getElementById('mo-k3').textContent = Math.abs(deg) <= 1 ? '★ 隐藏几何星芒已浮现！' : '调回 0° 平行即可破译密码！';
+      }
+    }
+    moCanvas.addEventListener('pointerdown', (e) => { moDrag = true; moAuto = false; moAutoBtn.textContent = '自动微移'; moCanvas.setPointerCapture(e.pointerId); moDragStart = { x: e.clientX - moOx, y: e.clientY - moOy }; });
+    moCanvas.addEventListener('pointermove', (e) => { if (!moDrag || !moDragStart) return; moOx = Math.max(-180, Math.min(180, e.clientX - moDragStart.x)); moOy = Math.max(-110, Math.min(110, e.clientY - moDragStart.y)); drawMoire(); });
+    moCanvas.addEventListener('pointerup', () => { moDrag = false; });
+    document.querySelectorAll('.mo-mode').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('.mo-mode').forEach(x => x.classList.remove('active')); b.classList.add('active'); moMode = b.dataset.mode; moOx = 0; moOy = 0; moAngle.value = moMode === 'secret' ? 12 : (moMode === 'rays' ? 0 : 6); drawMoire(); }));
+    moAngle.addEventListener('input', () => { moAuto = false; moAutoBtn.textContent = '自动微移'; drawMoire(); });
+    moPitch.addEventListener('input', drawMoire);
+    moAutoBtn.addEventListener('click', () => { moAuto = !moAuto; moAutoBtn.textContent = moAuto ? '停止微移' : '自动微移'; });
+    document.getElementById('mo-reset').addEventListener('click', () => { moAuto = false; moAutoBtn.textContent = '自动微移'; moOx = 0; moOy = 0; moAngle.value = 0; drawMoire(); });
+    drawMoire();
+
+    /* TRUE 1:1 40px x 40px BOOKMARK CANVAS */
+    const bmCanvas = document.getElementById('bm-canvas'), bmCtx = bmCanvas.getContext('2d');
+    let bmTool = 'segment', bmPending = null, bmShapes = [];
+    function getBmPts() { const pts = []; for (let r = 0; r < 6; r++) for (let c = 0; c < 11; c++) pts.push({ x: 80 + c * 40, y: 40 + r * 40 }); return pts; }
+    function drawBookmark() {
+      const w = bmCanvas.width, h = bmCanvas.height; bmCtx.clearRect(0, 0, w, h); bmCtx.fillStyle = '#FAF8F3'; bmCtx.strokeStyle = '#1F2D3D'; bmCtx.lineWidth = 2;
+      bmCtx.beginPath(); bmCtx.roundRect(14, 14, w - 28, h - 28, 16); bmCtx.fill(); bmCtx.stroke();
+      bmCtx.beginPath(); bmCtx.arc(46, h / 2, 13, 0, Math.PI * 2); bmCtx.fillStyle = '#FFFFFF'; bmCtx.fill(); bmCtx.stroke();
+      getBmPts().forEach(p => { bmCtx.fillStyle = '#94A3B8'; bmCtx.beginPath(); bmCtx.arc(p.x, p.y, 3, 0, Math.PI * 2); bmCtx.fill(); });
+      bmShapes.forEach(s => {
+        const dx = s.b.x - s.a.x, dy = s.b.y - s.a.y, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
+        bmCtx.save(); bmCtx.beginPath(); bmCtx.roundRect(15, 15, w - 30, h - 30, 15); bmCtx.clip();
+        if (s.type === 'segment') { bmCtx.strokeStyle = '#3B82A0'; bmCtx.lineWidth = 4; bmCtx.beginPath(); bmCtx.moveTo(s.a.x, s.a.y); bmCtx.lineTo(s.b.x, s.b.y); bmCtx.stroke(); [s.a, s.b].forEach(pt => { bmCtx.fillStyle = '#3B82A0'; bmCtx.beginPath(); bmCtx.arc(pt.x, pt.y, 6, 0, Math.PI * 2); bmCtx.fill(); }); }
+        else if (s.type === 'ray') { bmCtx.strokeStyle = '#D99B26'; bmCtx.lineWidth = 3.5; bmCtx.beginPath(); bmCtx.moveTo(s.a.x, s.a.y); bmCtx.lineTo(s.a.x + ux * 700, s.a.y + uy * 700); bmCtx.stroke(); bmCtx.fillStyle = '#D99B26'; bmCtx.beginPath(); bmCtx.arc(s.a.x, s.a.y, 6.5, 0, Math.PI * 2); bmCtx.fill(); }
+        else { bmCtx.strokeStyle = '#EB8078'; bmCtx.lineWidth = 3; bmCtx.beginPath(); bmCtx.moveTo(s.a.x - ux * 700, s.a.y - uy * 700); bmCtx.lineTo(s.a.x + ux * 700, s.a.y + uy * 700); bmCtx.stroke(); }
+        bmCtx.restore();
+      });
+      if (bmPending) { bmCtx.fillStyle = '#EB8078'; bmCtx.beginPath(); bmCtx.arc(bmPending.x, bmPending.y, 7, 0, Math.PI * 2); bmCtx.fill(); }
+      document.getElementById('bm-status').textContent = `当前模式：${{ segment: '线段', ray: '射线', line: '直线' }[bmTool]}（已画 ${bmShapes.length} 条）`;
+    }
+    bmCanvas.addEventListener('click', (e) => {
+      const r = bmCanvas.getBoundingClientRect(), x = (e.clientX - r.left) * (bmCanvas.width / r.width), y = (e.clientY - r.top) * (bmCanvas.height / r.height);
+      let best = null, bd = Infinity; getBmPts().forEach(p => { const d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; best = p; } });
+      if (!bmPending) bmPending = best; else if (best && (best.x !== bmPending.x || best.y !== bmPending.y)) { bmShapes.push({ type: bmTool, a: bmPending, b: best }); bmPending = null; }
+      drawBookmark();
+    });
+    document.querySelectorAll('.bm-tool').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('.bm-tool').forEach(x => x.classList.remove('active')); b.classList.add('active'); bmTool = b.dataset.tool; bmPending = null; drawBookmark(); }));
+    document.getElementById('bm-undo').addEventListener('click', () => { bmPending = null; bmShapes.pop(); drawBookmark(); });
+    document.getElementById('bm-clear').addEventListener('click', () => { bmPending = null; bmShapes = []; drawBookmark(); });
+    drawBookmark();
+
+    const qcBoxes = Array.from(document.querySelectorAll('.qc-box'));
+    qcBoxes.forEach(box => box.addEventListener('change', () => {
+      box.closest('.qc-item').classList.toggle('checked', box.checked);
+      const done = qcBoxes.filter(b => b.checked).length;
+      document.getElementById('qc-badge').textContent = done === 3 ? '全部通过 3 / 3' : `待验收 ${done} / 3`;
+      document.getElementById('qc-badge').className = done === 3 ? 'pill-tag green' : 'pill-tag coral';
+      document.getElementById('qc-result').className = done === 3 ? 'feedback-bar ok' : 'feedback-bar';
+      document.getElementById('qc-result').textContent = done === 3 ? '✓ 验收合格，准予排队 3D 打印！' : `还差 ${3 - done} 项未通过！`;
+    }));
+
+    const quizData = [
+      { q: '1.（6.1.1）木工弹墨线、3D雕塑双孔定位运用的基本事实是（　）', opts: ['A. 两点之间线段最短', 'B. 两点确定一条直线', 'C. 垂线段最短', 'D. 过一点有无数条直线'], ans: 1, exp: '解析：两点唯一锁定一条直线的位置.' },
+      { q: '2.（6.1.1）关于“两点之间的距离”，下列说法正确的是（　）', opts: ['A. 连接两点的线段', 'B. 连接两点的直线', 'C. 连接两点的线段的长度', 'D. 连线的条数'], ans: 2, exp: '解析：线段是图形，距离是线段的长度（带单位的数）.' },
+      { q: '3.（6.2.1）38°15′ 与 38.15° 相比，哪一个更大？（　）', opts: ['A. 38°15′ 更大', 'B. 38.15° 更大', 'C. 一样大', 'D. 无法比较'], ans: 0, exp: '解析：15′ = 15÷60 = 0.25°，故 38°15′ = 38.25° > 38.15°.' },
+      { q: '4.（6.3.1/6.3.3）对顶角相等依据“同角的补角相等”，跳远丈量依据是（　）', opts: ['A. 两点确定一条直线', 'B. 垂线段最短', 'C. 两直线相交仅一交点', 'D. 内错角相等'], ans: 1, exp: '解析：点到直线的距离即垂线段的长度，垂线段最短保证成绩唯一.' },
+      { q: '5.（6.4.2）两条直线被第三条直线所截，下列不能判定两直线平行的是（　）', opts: ['A. 同位角相等', 'B. 内错角相等', 'C. 同旁内角互补', 'D. 同旁内角相等'], ans: 3, exp: '解析：同旁内角需要“互补（和为180°）”才能判定平行，而非相等.' },
+      { q: '6.（6.5）从六边形的一个顶点出发沿对角线剪开，可剪成几个三角形？共有几条对角线？（　）', opts: ['A. 4 个三角形，9 条对角线', 'B. 4 个三角形，6 条对角线', 'C. 3 个三角形，9 条对角线', 'D. 5 个三角形，9 条对角线'], ans: 0, exp: '解析：三角形个数 = n−2 = 4；总对角线 = n(n−3)/2 = 9 条.' }
+    ];
+    const quizList = document.getElementById('quiz-list'), solved = new Set();
+    quizData.forEach((item, qIdx) => {
+      const card = document.createElement('div'); card.className = 'quiz-card';
+      card.innerHTML = `<div style="font-weight:700; font-size:14px;">${item.q}</div><div class="quiz-opts"></div><div class="quiz-exp">${item.exp}</div>`;
+      const ow = card.querySelector('.quiz-opts'), expEl = card.querySelector('.quiz-exp');
+      item.opts.forEach((t, oIdx) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'quiz-opt'; b.textContent = t;
+        b.addEventListener('click', () => {
+          ow.querySelectorAll('.quiz-opt').forEach(x => x.classList.remove('correct', 'wrong'));
+          if (oIdx === item.ans) { b.classList.add('correct'); solved.add(qIdx); } else { b.classList.add('wrong'); ow.children[item.ans].classList.add('correct'); }
+          expEl.classList.add('show'); document.getElementById('quiz-score').textContent = `已答对 ${solved.size} / ${quizData.length}`;
+        });
+        ow.appendChild(b);
+      });
+      quizList.appendChild(card);
+    });
+
+    /* Unified handler for 6.2-6.5 Debug Missions */
+    const xbugSolved = { b62: new Set(), b63: new Set(), b64: new Set(), b65: new Set() };
+    document.querySelectorAll('.xbug-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const grp = btn.dataset.grp, id = btn.dataset.id, ok = btn.dataset.ok === '1';
+        const card = document.getElementById(`${grp}-${id}`);
+        card.querySelectorAll('.xbug-btn').forEach(x => x.classList.remove('correct', 'wrong'));
+        btn.classList.add(ok ? 'correct' : 'wrong');
+        const fb = document.getElementById(`${grp}-fb`), badge = document.getElementById(`${grp}-badge`);
+        if (ok) {
+          xbugSolved[grp].add(id); card.classList.add('fixed');
+          const cnt = xbugSolved[grp].size;
+          badge.textContent = `已修复 ${cnt} / 2`;
+          if (cnt === 2) {
+            badge.className = 'pill-tag green';
+            fb.className = 'feedback-bar ok';
+            fb.textContent = '✓ 本课时全部 2 个 3D 打印几何故障已修复完毕, 绿灯放行!';
+          } else {
+            fb.className = 'feedback-bar hint';
+            fb.textContent = `✓ Bug #${id} 已修复, 请继续排查另一个故障!`;
+          }
+        } else {
+          fb.className = 'feedback-bar err';
+          fb.textContent = `× Bug #${id} 这样改还是会报错, 再对照本节核心定理想一想!`;
+        }
+      });
+    });
+
+    /* Upgrade all <span class="math"> & <span class="math-op"> in DOM to native W3C MathML (<math>) for genuine offline LaTeX typography */
+    (function upgradeMathToMathML() {
+      const NS = 'http://www.w3.org/1998/Math/MathML';
+      document.querySelectorAll('span.math, span.math-op').forEach(sp => {
+        const txt = sp.textContent || '';
+        const m = document.createElementNS(NS, 'math');
+        const isOp = sp.classList.contains('math-op');
+        if (isOp) {
+          const mo = document.createElementNS(NS, 'mo');
+          mo.textContent = txt.trim();
+          m.appendChild(mo);
+        } else {
+          // Tokenize into letters (<mi>), digits (<mn>), and operators (<mo>)
+          const tokens = txt.match(/[A-Za-zͰ-Ͽ]+|\d+(?:\.\d+)?|[^\s]/g) || [txt];
+          tokens.forEach(tok => {
+            if (/^[A-Za-zͰ-Ͽ]+$/.test(tok)) {
+              for (const ch of tok) {
+                const mi = document.createElementNS(NS, 'mi');
+                mi.textContent = ch;
+                m.appendChild(mi);
+              }
+            } else if (/^\d/.test(tok)) {
+              const mn = document.createElementNS(NS, 'mn');
+              mn.textContent = tok;
+              m.appendChild(mn);
+            } else {
+              const mo = document.createElementNS(NS, 'mo');
+              mo.textContent = tok;
+              m.appendChild(mo);
+            }
+          });
+        }
+        sp.replaceWith(m);
+      });
+    })();
+
+    /* Unified RAF Loop */
+    let prevTs = 0;
+    function tick(ts) {
+      const dt = prevTs ? Math.min(0.05, (ts - prevTs) / 1000) : 1 / 60; prevTs = ts;
+      if (document.getElementById('sec-61').classList.contains('active') && curStep === 1 && !m2Locked) {
+        m2Phase = (m2Phase + dt * 0.42) % 1; renderM2Rod(-Math.PI / 2 + Math.sin(m2Phase * Math.PI * 2) * 0.65);
+      }
+      if (document.getElementById('sec-lab').classList.contains('active') && document.getElementById('lab-0').classList.contains('active') && moAuto && !moDrag) {
+        moT += dt;
+        if (moMode === 'rays') { moOx = Math.cos(moT * 0.9) * 70; moOy = Math.sin(moT * 0.9) * 32; } else { moOx = Math.sin(moT * 1.1) * 42; }
+        drawMoire();
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  </script>
+<style>:root{--bg-canvas:#FCF7F6;--ink-dark:#49353D;--ink-body:#59444C;--coral:#E9596C;--blue:#7BA2BA;--green:#56A39B;--yellow:#FED593}#rbbar,.rbbar,#rbpaper,#rbtabs,#rbpick{display:none!important}</style><script>
+const lesson=+(new URLSearchParams(location.search).get('lesson')||0),section=['61','61','62','62','62','63','63','63','64','64','64','65','lab'][lesson]||'61',step=[0,6,0,1,1,0,1,2,0,1,2,0,0][lesson];activateTab('sec-'+section);
+if(section==='61'){goStep(step);function limit(){const lo=lesson===0?0:6,hi=lesson===0?5:7;stepPills.forEach((p,j)=>p.style.display=j<lo||j>hi?'none':'');s61Prev.disabled=curStep<=lo;s61Next.disabled=curStep>=hi}limit();document.addEventListener('click',limit);document.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.stopImmediatePropagation();goStep(Math.max(lesson===0?0:6,Math.min(lesson===0?5:7,curStep+(e.key==='ArrowRight'?1:-1))));limit()}},true)}else{const tabs=[...document.querySelectorAll('.s'+section+'-tab')];tabs.forEach((b,j)=>{if(j!==step&&j<tabs.length-2)b.hidden=true});tabs[step]?.click()}
+</script></body></html>

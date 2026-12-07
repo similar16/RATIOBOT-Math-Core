@@ -110,3 +110,5 @@ p{line-height:1.6}h1,h2,h3{margin:0}h2{font-size:23px}h3{font-size:16px}
 .classroom-lockbar .unlock-error{color:#a43c2f;flex-basis:100%;margin:0}
 .classroom-unlocked-status{padding:8px 13px;margin-bottom:8px;font-size:13px;color:#4e7760}
 @media(max-width:650px){.classroom-lockbar .classroom-pin-tools{width:100%}.classroom-pin-tools input{flex:1;max-width:none}}
+
+.geo-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:.75rem;padding:1rem;margin:1rem 0;background:#FCF7F6;border:1px solid #dccdcf;border-left:5px solid #56A39B;border-radius:12px;color:#49353D}.geo-toolbar .primary{background:#49353D;color:white}.geo-toolbar select{max-width:100%}.viewer-question details{background:#FCF7F6;color:#49353D;padding:1rem;border-radius:12px}.viewer-question summary{cursor:pointer;color:#4C6E8F}
