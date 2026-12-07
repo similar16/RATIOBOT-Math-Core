@@ -35,6 +35,7 @@ let stage='warmup',branch='activity',pageIndex=0,revealedRecallPageId=null,unloc
 function blankSections(){const x={};for(const s of STAGES)x[s.id]=[];return x;}
 function createPage(){return {id:unique(),title:'',body:'',images:[]};}
 function safePage(p){return {
+ ...(Array.isArray(p?.geoLabels)?{geoLabels:p.geoLabels.filter(a=>Array.isArray(a)&&a.length===5&&a.slice(0,3).every(Number.isFinite)&&/^#[0-9a-f]{6}$/i.test(a[3])&&typeof a[4]==='string').slice(0,80).map(a=>[...a.slice(0,4),a[4].slice(0,300)])}:{}),
  ...(Number.isInteger(p?.geo)&&p.geo>=0&&p.geo<13?{geo:p.geo}:{}),
  ...(p?.geoEdits&&typeof p.geoEdits==='object'?{geoEdits:Object.fromEntries(Object.entries(p.geoEdits).filter(([k,v])=>/^\d+(\.\d+)*$/.test(k)&&typeof v==='string').map(([k,v])=>[k,v.slice(0,5000)]))}:{}),
  id:typeof p?.id==='string'&&p.id.length<100?p.id:unique(),
@@ -140,6 +141,11 @@ function viewContent(p,el,showAnswer=false){
  const w=d.createTreeWalker(d.body,4);while(w.nextNode()){const n=w.currentNode,par=n.parentElement;if(!par||!par.getClientRects().length||par.closest('style,script,canvas,select,math')||!n.textContent.trim())continue;let x=n,k=[];while(x!==d.body){k.unshift(Array.prototype.indexOf.call(x.parentNode.childNodes,x));x=x.parentNode}const key=k.join('.'),field=document.createElement('textarea');field.value=n.nodeValue;field.style.cssText='display:block;width:100%;margin:7px 0';field.oninput=()=>{n.nodeValue=field.value;(p.geoEdits??={})[key]=field.value;mark()};dialog.append(field)}document.body.append(dialog);dialog.onclose=()=>dialog.remove();dialog.showModal()}}
  };f.src='./geometry6/module.html?lesson='+p.geo;el.append(f);return}
  if(p?.sourceKind==='geo-fold'&&role==='viewer'){const detail=document.createElement('details'),sum=document.createElement('summary'),inner=document.createElement('div');sum.textContent=p.title||'展开';detail.append(sum,inner);el.replaceChildren(detail);el=inner}
+ if(p.geoLabels?.length&&p.images?.[0]){
+ const box=document.createElement('div');box.style.cssText='position:relative;container-type:inline-size;max-width:100%;margin:.7em 0';const im=document.createElement('img');im.src=p.images[0];im.style.cssText='width:100%;display:block';box.append(im);
+ const plain={...p,geoLabels:undefined,sourceKind:'geo6',images:[],body:p.body.replace(/\[IMG:[^\]]+\]/g,'')};viewContent(plain,el,showAnswer);el.append(box);
+ const fields=document.createElement('details');if(role==='teacher'){const sm=document.createElement('summary');sm.textContent='修改图中文字';fields.append(sm);el.append(fields)}
+ p.geoLabels.forEach(a=>{const label=document.createElement('span');label.textContent=a[4];label.style.cssText='position:absolute;white-space:nowrap;line-height:1;transform:translate(-50%,-50%);left:'+a[0]+'%;top:'+a[1]+'%;font-size:'+a[2]+'cqw;color:'+a[3];box.append(label);if(role==='teacher'){const input=document.createElement('input');input.value=a[4];input.style.cssText='display:block;width:100%;margin:.3em 0';input.oninput=()=>{label.textContent=a[4]=input.value;mark()};fields.append(input)}});return}
  const display=ensurePageImageMarkers(recallDisplayText(p,showAnswer),p);
  const cleaned=classroomMathSize(String(display).replace(/\[(ANS|OPT|PROOF):([A-Za-z0-9_-]{1,32})\]/gi,'□'));
  if(window.QuestionContent){el.innerHTML=window.QuestionContent.content(cleaned,p?.images||[]);window.QuestionContent.math(el);}
