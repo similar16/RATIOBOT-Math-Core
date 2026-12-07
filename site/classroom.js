@@ -152,7 +152,7 @@ function viewContent(p,el,showAnswer=false){
  else el.textContent=cleaned;
 }
 function top(title,teacher){
-return '<header class="topbar"><strong class="brand">▣ RATIOBOT · 课堂交互</strong><span class="crumb">'+esc(member?.classes?.name||'本班')+'</span><span class="status">'+(teacher?'教师发布端':'46号 · 课堂展示')+'</span><span class="spacer"></span><span id="msg"></span><a class="linkbtn" href="./">返回数学基地</a></header>';
+return '<header class="topbar"><strong class="brand">▣ RATIOBOT · 课堂交互</strong><span class="crumb">'+esc(member?.classes?.name||'本班')+'</span><span class="status">'+(teacher?'教师发布端':'46号 · 课堂展示')+'</span><span class="spacer"></span><span id="msg"></span><a class="linkbtn" href="./geometry6/chapter6-v3.html">第6章 · 一题一面课件</a><a class="linkbtn" href="./">返回数学基地</a></header>';
 }
 function sidebar(){
 const ss=role==='teacher'?draft?.sections:published?.sections;
@@ -235,7 +235,7 @@ async function loadCatalog(){
 const geoTitles=["6.1.1 直线、射线、线段的概念", "6.1.2 线段的长短", "6.2.1 角的概念与度量", "6.2.2 补角、余角", "6.2.3 角的大小比较", "6.3.1 对顶角", "6.3.2 垂直", "6.3.3 垂线段", "6.4.1 平行线的概念", "6.4.2 平行线的判定（含6.4.3）", "6.4.4 平行线的性质", "6.5 多边形", "小结与思考"];let geoChoice=0;
 function sourceToolbar(){
  const options=catalog.length?catalog.map(x=>'<option value="'+esc(x.lesson_key)+'" '+(selectedLessonKey===x.lesson_key?'selected':'')+'>'+esc(x.title)+'（P'+Number(x.first_page)+'–'+Number(x.last_page)+'）</option>').join(''):'<option value="">尚未导入教材课时资源</option>';
- return '<div class="geo-toolbar"><strong>第6章 · 平面图形的初步认识</strong> <select aria-label="本次课时" id="geoChoice">'+geoTitles.map((t,i)=>'<option value="'+i+'" '+(i===geoChoice?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select> <button class="smol primary" data-act="geoImport">加入本课草稿</button> <a class="linkbtn smol" href="./geometry6/course.html" target="_blank" rel="noopener">预览全章 · 板书与科普</a></div><div class="curriculum-toolbar">'+
+ return '<div class="curriculum-toolbar">'+
  '<strong>教材课时资源库</strong>'+
  '<select id="curriculumLesson" aria-label="选择教材课时" '+(!catalog.length?'disabled':'')+'>'+options+'</select>'+
  '<button class="smol primary" data-act="applyCurriculum" '+(!catalog.length?'disabled':'')+'>填入当天课件</button>'+
