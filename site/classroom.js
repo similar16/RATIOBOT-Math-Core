@@ -152,7 +152,7 @@ function viewContent(p,el,showAnswer=false){
  else el.textContent=cleaned;
 }
 function top(title,teacher){
-return '<header class="topbar"><strong class="brand">▣ RATIOBOT · 课堂交互</strong><span class="crumb">'+esc(member?.classes?.name||'本班')+'</span><span class="status">'+(teacher?'教师发布端':'46号 · 课堂展示')+'</span><span class="spacer"></span><span id="msg"></span><a class="linkbtn" href="./geometry6/chapter6-v3.html">第6章 · 一题一面课件</a><a class="linkbtn" href="./">返回数学基地</a></header>';
+return '<header class="topbar"><strong class="brand">▣ RATIOBOT · 课堂交互</strong><span class="crumb">'+esc(member?.classes?.name||'本班')+'</span><span class="status">'+(teacher?'教师发布端':'46号 · 课堂展示')+'</span><span class="spacer"></span><span id="msg"></span><a class="linkbtn" href="./geometry6/chapter6-v5.html">第6章 · 一题一面课件</a><a class="linkbtn" href="./">返回数学基地</a></header>';
 }
 function sidebar(){
 const ss=role==='teacher'?draft?.sections:published?.sections;
